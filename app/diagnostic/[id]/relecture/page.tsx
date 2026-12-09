@@ -4,7 +4,9 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
+import { besoinTelephoneDetecte, PARTENAIRE } from '../../../lib/partenaire';
 import { recalculer } from '../../../lib/calcul-financier';
 import RapportDiagnostic from '../../../components/RapportDiagnostic';
 import { chargerMonEquipe } from '../../../lib/equipe';
@@ -182,8 +184,21 @@ export default function RelecturePage() {
           </div>
         </div>
 
+        {/* Solution partenaire : le consultant décide de l'afficher ou non */}
+        {besoinTelephoneDetecte(d) && (
+          <label className="mb-6 flex items-start gap-3 rounded-xl border border-teal-700/70 bg-gray-800 p-4 text-sm">
+            <input type="checkbox" className="mt-1"
+              checked={d.partenaire_masque !== true}
+              onChange={(e) => changer((actuel) => ({ ...actuel, partenaire_masque: !e.target.checked }))} />
+            <span>
+              <strong>Afficher l’encadré « Solution partenaire » ({PARTENAIRE.nom})</strong>
+              <span className="block text-gray-400">L’entretien parle d’appels ou d’accueil téléphonique. L’encadré est séparé de l’analyse et signale qu’il vient du fondateur de Vizion. Décochez pour le retirer du rapport.</span>
+            </span>
+          </label>
+        )}
+
         {/* Rapport complet */}
-        <RapportDiagnostic d={d} onChange={changer} />
+        <RapportDiagnostic d={d} mode="consultant" />
       </div>
     </div>
   );

@@ -137,7 +137,7 @@ export default async function RapportPage({ params, searchParams }: {
           </p>
         </header>
 
-        <RapportDiagnostic d={rapport.diagnostic_json} mode="client" />
+        <RapportDiagnostic d={rapport.diagnostic_json} mode="client" lienRapport={estApercu ? undefined : id} />
 
         {/* Appel à l'action */}
         {rdv && (

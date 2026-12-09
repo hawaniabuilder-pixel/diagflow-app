@@ -7,6 +7,8 @@
 import type { BenchmarkSecteur, DiagnosticIA, MoisSuivi, Positionnement, Recommandation } from '../lib/diagnostic-schema'
 import { compteDansLesGains, SEMAINES_PAR_MOIS } from '../lib/calcul-financier'
 import { TEMPLATES, templateSur } from '../lib/templates'
+import { afficherPartenaire } from '../lib/partenaire'
+import SolutionPartenaire from './SolutionPartenaire'
 
 const euros = (n: number) =>
   new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
@@ -109,7 +111,7 @@ function SectionSuivi({ mois }: { mois: MoisSuivi[] }) {
   )
 }
 
-export default function RapportDiagnostic({ d, mode }: { d: DiagnosticIA; mode: 'consultant' | 'client' }) {
+export default function RapportDiagnostic({ d, mode, lienRapport }: { d: DiagnosticIA; mode: 'consultant' | 'client'; lienRapport?: string }) {
   const f = d.impact_financier
   const recosParId = new Map(d.recommandations.map((r) => [r.id, r]))
   const template = templateSur(d.template) // anciens diagnostics sans template = Complet
@@ -369,6 +371,9 @@ export default function RapportDiagnostic({ d, mode }: { d: DiagnosticIA; mode: 
       {/* PREMIUM : benchmark secteur et suivi sur 3 mois */}
       {template === 'premium' && d.benchmark_secteur && <SectionBenchmark b={d.benchmark_secteur} />}
       {template === 'premium' && d.suivi_3_mois && d.suivi_3_mois.length > 0 && <SectionSuivi mois={d.suivi_3_mois} />}
+
+      {/* Solution partenaire (hors analyse) : seulement si un problème d'appels est détecté et non masqué */}
+      {afficherPartenaire(d) && <SolutionPartenaire mode={mode} lienRapport={lienRapport} />}
 
       {/* Points de vigilance RGPD */}
       {d.alertes_rgpd.length > 0 && (
