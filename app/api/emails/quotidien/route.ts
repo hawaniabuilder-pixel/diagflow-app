@@ -32,7 +32,19 @@ function memeTexte(a: string, b: string) {
   return difference === 0
 }
 
+// Garde la base Supabase active : l'offre gratuite met le projet en PAUSE après 7 jours sans activité
+// (le site devient alors inaccessible). Cette lecture minuscule (un simple comptage, aucune donnée
+// renvoyée) est faite à chaque appel quotidien, AVANT tout contrôle, pour que la tâche du matin
+// maintienne la base éveillée même si les e-mails ou CRON_SECRET ne sont pas configurés.
+async function garderBaseActive() {
+  const supabase = getSupabaseServeur()
+  if (!supabase) return
+  const { error } = await supabase.from('diagnostics').select('id', { count: 'exact', head: true })
+  if (error) console.error('[emails/quotidien] Base injoignable :', error.message)
+}
+
 export async function GET(request: Request) {
+  await garderBaseActive()
   const secret = process.env.CRON_SECRET
   if (!secret || secret.length < 16) return erreur('CRON_SECRET manquant (ou trop court : 16 caractères minimum) dans .env.local.', 500)
   const recu = request.headers.get('authorization') ?? ''
