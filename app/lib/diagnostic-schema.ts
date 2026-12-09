@@ -174,6 +174,7 @@ export type MoisSuivi = {
 }
 
 export type DiagnosticIA = {
+  partenaire_masque?: boolean // le consultant a retiré l’encadré partenaire du rapport
   template?: TemplateId // absent sur les anciens diagnostics = « Complet »
   benchmark_secteur?: BenchmarkSecteur // Premium seulement
   suivi_3_mois?: MoisSuivi[] // Premium seulement

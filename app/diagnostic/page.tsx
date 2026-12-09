@@ -1,11 +1,22 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 import { analyserTranscription } from '../lib/moteur-analyse';
+import { SECTEURS as SECTEURS_IA, ANCIENS_SECTEURS, TRANSCRIPTION_MIN, type DiagnosticIA } from '../lib/diagnostic-schema';
+import { reponseIASimulee } from '../lib/demo-data';
+import type { TemplateId } from '../lib/templates';
+import RapportDiagnostic from '../components/RapportDiagnostic';
+import EnvoiClient from '../components/EnvoiClient';
+import TemplateSelector from '../components/TemplateSelector';
 
 /* ---------- Listes du formulaire ---------- */
-const SECTEURS = ["Commerce", "Industrie", "Services", "Alimentation", "Tech", "Santé", "BTP"];
+// Mêmes secteurs que l'API (app/lib/diagnostic-schema.ts) : sinon l'analyse IA est refusée.
+const SECTEURS: readonly string[] = SECTEURS_IA;
+const AUTRES_ANCIENS_SECTEURS: Record<string, string> = { Alimentation: 'Commerce', 'Santé': 'Santé et social' };
+const secteurActuel = (s: string) =>
+  (SECTEURS.includes(s) ? s : (ANCIENS_SECTEURS as Record<string, string>)[s] ?? AUTRES_ANCIENS_SECTEURS[s] ?? '');
 
 const OBJECTIFS = [
   "Croissance du CA", "Développer de nouveaux clients", "Lancer un nouveau produit/service",
@@ -16,6 +27,23 @@ const OBJECTIFS = [
   "Équilibre vie pro / vie perso", "Transition numérique", "Conformité RGPD / réglementaire",
   "RSE / développement durable", "Préparer la transmission", "Développer à l'international",
 ];
+
+// L'API attend 4 grandes familles d'objectifs : on y range les objectifs détaillés cochés.
+function objectifsVersIA(liste: string[]): string[] {
+  const familles = new Set<string>();
+  for (const o of liste) {
+    const t = o.toLowerCase();
+    if (/\bca\b|client|produit|commercial|international|croissance/.test(t)) familles.add('croissance');
+    if (/coût|trésorerie|marge|facturation/.test(t)) familles.add('reduction_couts');
+    if (/temps|automatiser|numérique|management|former|talent|équilibre/.test(t)) familles.add('productivite');
+    if (/qualité|erreur|rgpd|rse|transmission/.test(t)) familles.add('qualite');
+  }
+  return [...familles].slice(0, 4);
+}
+
+// Un diagnostic produit par l'IA (et non par le moteur rapide local) ?
+const estDiagnosticIA = (j: any): j is DiagnosticIA =>
+  !!j && typeof j === 'object' && !!j.synthese && typeof j.synthese === 'object' && !!j.impact_financier;
 
 const OUTILS_CATEGORIES = [
   { categorie: "Comptabilité & facturation", outils: ["Excel", "EBP", "Sage", "QuickBooks", "Pennylane", "Henrri", "Indy", "Axonaut"] },
@@ -66,14 +94,15 @@ const DONNEES_DEMO = {
   departement: "93",
   transcription: "Consultant : Bonjour Marc, comment créez-vous vos devis ?\nMarc : On met 3 à 4 jours, tout est recopié sur Excel ou Word, avec des erreurs de prix.\nConsultant : Et sur les chantiers ?\nMarc : C'est un groupe WhatsApp, l'information se perd. Une équipe est arrivée sans les bonnes fenêtres.\nConsultant : Et la facturation ?\nMarc : On facture en retard. J'ai 45 000 euros de factures non payées à plus de 60 jours, ma trésorerie souffre.\nConsultant : Vos objectifs ?\nMarc : Réduire le temps de devis, récupérer la trésorerie, et suivre l'avancement des chantiers sans appels incessants.",
   tauxHoraire: "45",
-  objectifs: ["Productivité", "Réduction coûts"],
+  objectifs: ["Gagner du temps (productivité)", "Améliorer la trésorerie"],
   outils: ["WhatsApp", "Excel"],
   outilsAutre: "",
   rgpd: true,
 };
 
 /* ---------- Le rapport style consultant ---------- */
-function RapportLocal({ d, onNouveau }: { d: any; onNouveau: () => void }) {
+function RapportLocal({ d, onNouveau, onApprofondir }: { d: any; onNouveau: () => void; onApprofondir: () => void }) {
+  const delai = d.delaiRemboursement ?? d.financier?.delaiRemboursement;
   const couleurScore = d.scoreMaturite >= 70
     ? 'text-emerald-300 border-emerald-600 bg-emerald-900/30'
     : d.scoreMaturite >= 45
@@ -108,7 +137,7 @@ function RapportLocal({ d, onNouveau }: { d: any; onNouveau: () => void }) {
       <div className="rounded-xl border border-blue-700 bg-gradient-to-r from-blue-950 to-purple-950 p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-widest text-blue-300">Rapport de diagnostic · DiagFlow</p>
+            <p className="text-xs uppercase tracking-widest text-blue-300">Analyse rapide (moteur local) · Vizion</p>
             <h2 className="mt-1 text-3xl font-bold text-white">{d.entreprise}</h2>
             <p className="mt-1 text-sm text-blue-200">
               {d.secteur} · 📍 {d.ville} · {d.effectif} salariés · CA {d.ca || 'n.c.'}
@@ -135,7 +164,7 @@ function RapportLocal({ d, onNouveau }: { d: any; onNouveau: () => void }) {
             <p className="text-xs text-blue-200">Récupérables / semaine</p>
           </div>
           <div className="rounded-lg bg-black/30 p-4 text-center">
-            <p className="text-2xl font-bold text-blue-300">{d.financier.paybackMois} mois</p>
+            <p className="text-2xl font-bold text-blue-300">{delai ? `${delai} mois` : 'n.c.'}</p>
             <p className="text-xs text-blue-200">Délai de remboursement</p>
           </div>
         </div>
@@ -261,7 +290,7 @@ function RapportLocal({ d, onNouveau }: { d: any; onNouveau: () => void }) {
 
       <div className="flex flex-wrap justify-center gap-4">
         <button
-          onClick={() => alert('🔬 Analyse IA approfondie : disponible dès que vos crédits Anthropic sont actifs.\n\nLe diagnostic actuel (moteur local) est déjà complet et utilisable.')}
+          onClick={onApprofondir}
           className="rounded-lg bg-purple-600 px-6 py-3 font-semibold text-white transition hover:bg-purple-700"
         >
           🔬 Approfondir avec l'IA (Premium)
@@ -295,6 +324,13 @@ export default function DiagnosticPage() {
   const [resultat, setResultat] = useState<any>(null);
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const idRef = useRef<string | null>(null);
+  const router = useRouter();
+  const [diagId, setDiagId] = useState<string | null>(null); // copie de idRef pour l’affichage
+  const [rapportIA, setRapportIA] = useState<DiagnosticIA | null>(null);
+  const [erreurIA, setErreurIA] = useState('');
+  const [template, setTemplate] = useState<TemplateId>('complet');
+  const statutRef = useRef('brouillon');      // ne jamais repasser un diagnostic analysé en brouillon
+  const ignorerSauvegardeRef = useRef(false); // pas de sauvegarde juste après le chargement
 
   const [attenteEmail, setAttenteEmail] = useState("");
   const [attenteRegion, setAttenteRegion] = useState("");
@@ -308,6 +344,54 @@ export default function DiagnosticPage() {
     window.addEventListener('offline', off);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
+
+  // « Modifier » / « Voir » du tableau de bord : /diagnostic?id=... recharge le diagnostic enregistré
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('id');
+    if (!id) return;
+    (async () => {
+      const { data, error } = await supabase.from('diagnostics').select('*').eq('id', id).maybeSingle();
+      if (error || !data) { setErreurIA('Diagnostic introuvable (supprimé, ou il ne vous appartient pas).'); return; }
+      idRef.current = data.id;
+      setDiagId(data.id);
+      statutRef.current = data.statut || 'brouillon';
+      const lieu = String(data.ville ?? '');
+      const m = lieu.match(/^(.*) \(([0-9AB]{2,3})\) · (.+)$/);
+      const connus = OUTILS_CATEGORIES.flatMap(g => g.outils);
+      const outils: string[] = data.outils_existants ?? [];
+      ignorerSauvegardeRef.current = true;
+      setForm({
+        entreprise: data.entreprise ?? '',
+        secteur: secteurActuel(data.secteur ?? ''),
+        ca: data.ca ?? '',
+        effectif: data.effectif == null ? '' : String(data.effectif),
+        region: m && REGIONS_FRANCE.includes(m[3]) ? m[3] : 'Île-de-France',
+        departement: m ? m[2] : '75',
+        ville: m ? m[1] : lieu,
+        transcription: data.transcription ?? '',
+        tauxHoraire: String(data.taux_horaire ?? 40),
+        objectifs: (data.objectifs ?? []).filter((o: string) => OBJECTIFS.includes(o)),
+        outils: outils.filter(o => connus.includes(o)),
+        outilsAutre: outils.filter(o => !connus.includes(o)).join(', '),
+        rgpd: true,
+      });
+      if (data.template) setTemplate(data.template);
+      const json = data.diagnostic_json;
+      if (estDiagnosticIA(json)) setRapportIA(json);
+      else if (json && typeof json === 'object' && 'scoreMaturite' in json) setResultat(json);
+      if (window.location.hash) setTimeout(() => document.querySelector(window.location.hash)?.scrollIntoView({ behavior: 'smooth' }), 400);
+    })();
+  }, []);
+
+  function nouveauDiagnostic() {
+    idRef.current = null;
+    setDiagId(null);
+    statutRef.current = 'brouillon';
+    setRapportIA(null);
+    setResultat(null);
+    setErreurIA('');
+    window.history.replaceState(null, '', '/diagnostic');
+  }
 
   async function rejoindreListeAttente() {
     const email = attenteEmail.trim();
@@ -348,27 +432,16 @@ export default function DiagnosticPage() {
         outils_existants: [...form.outils, ...form.outilsAutre.split(',').map((s) => s.trim()).filter(Boolean)],
         objectifs: form.objectifs,
         taux_horaire: Number(form.tauxHoraire) || 40,
-        statut: 'brouillon',
+        statut: statutRef.current,
       });
-      if (error) console.warn('[DiagFlow] Sauvegarde Supabase :', error.message);
+      if (error) console.warn('[Vizion] Sauvegarde Supabase :', error.message);
     } catch (e) {
-      console.warn('[DiagFlow] Supabase indisponible :', e);
-    }
-  }
-
-  async function sauvegarderResultat(res: any) {
-    if (!idRef.current) return;
-    try {
-      await supabase.from('diagnostics').update({
-        diagnostic_json: res,
-        statut: 'analysé',
-      }).eq('id', idRef.current);
-    } catch (e) {
-      console.warn('[DiagFlow] Enregistrement du résultat :', e);
+      console.warn('[Vizion] Supabase indisponible :', e);
     }
   }
 
   useEffect(() => {
+    if (ignorerSauvegardeRef.current) { ignorerSauvegardeRef.current = false; return; }
     if (form.entreprise && form.rgpd) {
       setEtatSauvegarde('modifie');
       const timer = setTimeout(async () => {
@@ -387,7 +460,9 @@ export default function DiagnosticPage() {
     const e: Record<string, string> = {};
     if (!form.entreprise) e.entreprise = "Obligatoire";
     if (!form.secteur) e.secteur = "Obligatoire";
-    if (form.transcription.length < 50) e.transcription = "Minimum 50 caractères";
+    const eff = Number(form.effectif);
+    if (!Number.isInteger(eff) || eff < 1 || eff > 50) e.effectif = "Entre 1 et 50 salariés";
+    if (form.transcription.trim().length < TRANSCRIPTION_MIN) e.transcription = `Minimum ${TRANSCRIPTION_MIN} caractères`;
     if (!form.rgpd) e.rgpd = "Vous devez accepter le RGPD";
     setErreurs(e);
     return Object.keys(e).length === 0;
@@ -396,12 +471,11 @@ export default function DiagnosticPage() {
   const toggleObjectif = (obj: string) => setForm(p => ({ ...p, objectifs: p.objectifs.includes(obj) ? p.objectifs.filter(o => o !== obj) : [...p.objectifs, obj] }));
   const toggleOutil = (outil: string) => setForm(p => ({ ...p, outils: p.outils.includes(outil) ? p.outils.filter(o => o !== outil) : [...p.outils, outil] }));
 
-  const genererAnalyse = async () => {
-    if (!valider()) return;
-    if (!enLigne) { alert("Internet est coupé."); return; }
+  // Analyse rapide hors ligne (moteur local par mots-clés) : secours si l'IA est indisponible
+  const analyseRapide = async () => {
+    setErreurIA('');
     setGeneration(true);
-    for (let i = 0; i <= 100; i += 20) await new Promise(r => setTimeout(r, 200));
-       await sauvegarderSupabase();    
+    await sauvegarderSupabase();
     const res = await analyserTranscription({
       transcription: form.transcription,
       entreprise: form.entreprise,
@@ -409,11 +483,66 @@ export default function DiagnosticPage() {
       ville: form.ville + ' (' + form.departement + ') · ' + form.region,
       region: form.region,
       effectif: Number(form.effectif) || 0,
-      ca: Number(form.ca) || 0,
+      ca: Number(String(form.ca).replace(/[^0-9]/g, '')) || 0,
       tauxHoraire: Number(form.tauxHoraire) || 40,
     });
     setResultat(res);
     setGeneration(false);
+  };
+
+  // Analyse IA (Claude, via /api/diagnostic), puis ouverture de la relecture
+  const genererAnalyse = async () => {
+    if (!valider()) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (!enLigne) { alert("Internet est coupé."); return; }
+    setErreurIA('');
+    setGeneration(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { router.push('/login?suite=/diagnostic'); return; }
+      await sauvegarderSupabase();
+
+      if (modeDemo) {
+        // Démo : rapport fictif, aucun appel à l'IA, aucun coût
+        const d = reponseIASimulee({ entreprise: form.entreprise, taux_horaire: Number(form.tauxHoraire) || 40, template });
+        if (idRef.current) {
+          await supabase.from('diagnostics').update({ diagnostic_json: d, statut: 'analysé' }).eq('id', idRef.current);
+          router.push(`/diagnostic/${idRef.current}/relecture`);
+        } else setRapportIA(d);
+        return;
+      }
+
+      const reponse = await fetch('/api/diagnostic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({
+          id: idRef.current ?? undefined,
+          template,
+          entreprise: form.entreprise.trim(),
+          secteur: form.secteur,
+          ca: form.ca.trim(),
+          effectif: Number(form.effectif),
+          ville: `${form.ville.trim()} (${form.departement}) · ${form.region}`.slice(0, 80),
+          transcription: form.transcription.trim(),
+          outils_existants: [...form.outils, ...form.outilsAutre.split(',').map(s => s.trim()).filter(Boolean)]
+            .map(s => s.slice(0, 60)).slice(0, 40),
+          taux_horaire: Number(form.tauxHoraire) || 40,
+          objectifs: objectifsVersIA(form.objectifs),
+          consentement_rgpd: true,
+        }),
+      });
+      const json = await reponse.json().catch(() => null);
+      if (!reponse.ok || !json?.success) {
+        setErreurIA(json?.error ?? `L'analyse IA a échoué (erreur ${reponse.status}). Réessayez dans un instant.`);
+        return;
+      }
+      idRef.current = json.data.id;
+      statutRef.current = 'analysé';
+      router.push(`/diagnostic/${json.data.id}/relecture`);
+    } catch {
+      setErreurIA("Le serveur ne répond pas. Vérifiez votre connexion et réessayez.");
+    } finally {
+      setGeneration(false);
+    }
   };
 
   return (
@@ -473,7 +602,18 @@ export default function DiagnosticPage() {
           </div>
         )}
 
-        {!resultat && !generation && (
+        {erreurIA && !generation && (
+          <div className="mb-6 rounded-lg border border-red-700 bg-red-900/30 p-4 text-sm text-red-200 print:hidden">
+            <p>⚠️ {erreurIA}</p>
+            {!resultat && !rapportIA && (
+              <button onClick={analyseRapide} className="mt-3 rounded-lg bg-gray-700 px-4 py-2 font-semibold text-white hover:bg-gray-600">
+                Faire une analyse rapide sans IA (moteur local)
+              </button>
+            )}
+          </div>
+        )}
+
+        {!resultat && !rapportIA && !generation && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
 
@@ -500,9 +640,10 @@ export default function DiagnosticPage() {
                       className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white outline-none focus:ring-2 focus:ring-blue-500" placeholder="500 000 €" />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-1">Salariés</label>
+                    <label className="block text-sm font-medium text-gray-300 mb-1">Salariés * (1 à 50)</label>
                     <input type="number" value={form.effectif} onChange={e => setForm({ ...form, effectif: e.target.value })}
-                      className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white outline-none focus:ring-2 focus:ring-blue-500" placeholder="10" />
+                      className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white outline-none focus:ring-2 focus:ring-blue-500" placeholder="10" min={1} max={50} />
+                    {erreurs.effectif && <p className="text-xs text-red-400 mt-1">{erreurs.effectif}</p>}
                   </div>
                   <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
@@ -626,6 +767,11 @@ export default function DiagnosticPage() {
                   </div>
                 </div>
 
+                <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                  <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Format du rapport</h3>
+                  <TemplateSelector valeur={template} onChange={setTemplate} nom={form.entreprise || 'ce client'} desactive={generation} />
+                </div>
+
                 <div className="flex items-center gap-2 text-sm">
                   {etatSauvegarde === 'enCours' && <span className="text-blue-400 animate-pulse">💾 Enregistrement...</span>}
                   {etatSauvegarde === 'ok' && <span className="text-green-400">✅ Sauvegardé</span>}
@@ -649,7 +795,7 @@ export default function DiagnosticPage() {
           <div className="mt-8 rounded-xl border border-blue-900 bg-gray-800 p-6">
             <div className="flex items-center gap-3">
               <span className="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent"></span>
-              <p className="font-medium text-white">Le moteur local analyse l'entretien...</p>
+              <p className="font-medium text-white">{modeDemo ? "Préparation du rapport de démonstration..." : "L'IA analyse l'entretien : comptez 30 secondes à 2 minutes. Ne fermez pas la page."}</p>
             </div>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-700">
               <div className="h-full rounded-full bg-blue-500 animate-pulse" style={{ width: '100%' }} />
@@ -657,8 +803,27 @@ export default function DiagnosticPage() {
           </div>
         )}
 
-        {resultat && !generation && (
-          <RapportLocal d={resultat} onNouveau={() => setResultat(null)} />
+        {resultat && !rapportIA && !generation && (
+          <RapportLocal d={resultat} onNouveau={nouveauDiagnostic} onApprofondir={() => { setResultat(null); genererAnalyse(); }} />
+        )}
+
+        {rapportIA && !generation && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap gap-3 print:hidden">
+              {diagId && (
+                <a href={`/diagnostic/${diagId}/relecture`} className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700">✏️ Relire et modifier</a>
+              )}
+              <button onClick={() => window.print()} className="rounded-lg bg-orange-500 px-5 py-3 font-semibold text-white hover:bg-orange-600">📄 PDF</button>
+              <button onClick={() => setRapportIA(null)} className="rounded-lg bg-gray-800 px-5 py-3 font-semibold text-gray-300 hover:bg-gray-700">Modifier l'entretien</button>
+              <button onClick={nouveauDiagnostic} className="rounded-lg bg-gray-800 px-5 py-3 font-semibold text-gray-300 hover:bg-gray-700">Nouveau diagnostic</button>
+            </div>
+            <RapportDiagnostic d={rapportIA} mode="consultant" />
+            {diagId && (
+              <div id="envoi" className="print:hidden">
+                <EnvoiClient diagnosticId={diagId} entreprise={form.entreprise} />
+              </div>
+            )}
+          </div>
         )}
 
       </div>

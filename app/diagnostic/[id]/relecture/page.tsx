@@ -1,4 +1,3 @@
-   // @ts-nocheck
 
 
 "use client";
@@ -9,31 +8,12 @@ import { supabase } from '../../../lib/supabase';
 import { besoinTelephoneDetecte, PARTENAIRE } from '../../../lib/partenaire';
 import { recalculer } from '../../../lib/calcul-financier';
 import RapportDiagnostic from '../../../components/RapportDiagnostic';
-import { chargerMonEquipe } from '../../../lib/equipe';
-import type { BenchmarkSecteur, DiagnosticIA, MoisSuivi, Niveau, PointFriction, Positionnement, Recommandation } from '../../../lib/moteur-analyse';
-import { TEMPLATES, templateSur } from '../../../lib/templates';
-import { AVERTISSEMENT_BENCHMARK } from '../../../lib/adapter-template';
-const euros = (n: number) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
-
-const NIVEAUX: Niveau[] = ['faible', 'moyenne', 'elevée'];
-const CATEGORIES: PointFriction['categorie'][] = ['processus', 'outils', 'communication', 'rh', 'commercial', 'finance', 'achats', 'stock', 'visibilite'];
+import type { DiagnosticIA, Recommandation } from '../../../lib/diagnostic-schema';
 const QUADRANTS: { valeur: Recommandation['quadrant']; libelle: string }[] = [
   { valeur: 'quick_win', libelle: '⚡ Quick win (effort faible, impact élevé)' },
-  { valeur: 'projet_strategique', libelle: ' Projet stratégique (effort élevé, impact élevé)' },
+  { valeur: 'projet_strategique', libelle: '🎯 Projet stratégique (effort élevé, impact élevé)' },
   { valeur: 'optimisation_simple', libelle: '🔧 Optimisation simple (effort faible, impact modéré)' },
-  { valeur: 'a_eviter', libelle: ' À éviter (effort élevé, impact faible)' },
-];
-
-const SECTEURS = ['Commerce', 'Industrie', 'Services', 'Alimentation', 'Tech', 'Santé', 'BTP'];
-const OBJECTIFS = [
-  'Augmenter le CA', 'Développer de nouveaux clients', 'Lancer un nouveau produit/service',
-  'Améliorer la compétitivité commerciale', 'Améliorer la trésorerie', 'Réduire les coûts',
-  'Augmenter les marges', 'Optimiser la facturation', 'Gagner du temps (productivité)',
-  'Automatiser les tâches répétitives', 'Améliorer la qualité', 'Réduire les erreurs',
-  'Fidéliser les talents', 'Former les équipes', 'Améliorer le management',
-  'Équilibrer pro / vie perso', 'Transition numérique', 'Conformité RGPD / réglementaire',
-  'Développement durable', 'Préparer la transmission', 'Développer à l\'international',
+  { valeur: 'a_eviter', libelle: '⛔ À éviter (effort élevé, impact faible)' },
 ];
 
 type Diagnostic = {
@@ -47,32 +27,34 @@ type Diagnostic = {
   diagnostic_json: DiagnosticIA | null;
 };
 
-// Valeurs par défaut pour éviter les erreurs
+// Valeur de départ (remplacée dès le chargement)
 const DIAGNOSTIC_PAR_DEFAUT: DiagnosticIA = {
-  points_friction: [],
-  recommandations: [],
-  plan_4_jours: [],
-  opportunites: [],
-  feuilleDeRoute: [],
-  dimensions: [],
-  synthese: {
-    actions_prioritaires: ['', '', ''],
-    probleme_principal: '',
-    accroche: '',
-    situation: '',
-    texte: '',
-  },
-  finance: {
-    impact_annuel: 0,
-    total_heures_economisees_semaine: 0,
-    cout_outils_annuel: 0,
-    cout_mise_en_place: 0,
-    roi_annuel: 0,
-    taux_horaire: 40,
-  },
-  score: 0,
-  genereLe: '',
+  synthese: { situation: "", probleme_principal: "", actions_prioritaires: [], accroche: "" },
+  points_friction: [], recommandations: [], plan_4_jours: [], opportunites: [], alertes_rgpd: [],
+  matrice: { quick_wins: [], projets_strategiques: [], optimisations_simples: [], a_eviter: [] },
+  impact_financier: { total_heures_economisees_semaine: 0, taux_horaire: 40, impact_mensuel: 0, impact_annuel: 0, cout_outils_mensuel: 0, cout_outils_annuel: 0, cout_mise_en_place: 0, roi_annuel: 0, roi_pourcentage: null, retour_investissement_mois: null },
 };
+
+function Champ({ label, valeur, onChange, lignes = 1 }: { label: string; valeur: string; onChange: (v: string) => void; lignes?: number }) {
+  const classe = 'mt-1 w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-blue-500';
+  return (
+    <label className="block text-xs text-gray-400">{label}
+      {lignes > 1
+        ? <textarea rows={lignes} value={valeur ?? ''} onChange={(e) => onChange(e.target.value)} className={classe} />
+        : <input value={valeur ?? ''} onChange={(e) => onChange(e.target.value)} className={classe} />}
+    </label>
+  );
+}
+
+function Nombre({ label, valeur, onChange }: { label: string; valeur: number; onChange: (v: number) => void }) {
+  return (
+    <label className="block text-xs text-gray-400">{label}
+      <input type="number" min={0} value={Number.isFinite(valeur) ? valeur : 0}
+        onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
+        className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-blue-500" />
+    </label>
+  );
+}
 
 export default function RelecturePage() {
   const router = useRouter();
@@ -84,6 +66,7 @@ export default function RelecturePage() {
   const [modifie, setModifie] = useState(false);
   const [etat, setEtat] = useState<'aucun' | 'sauvegarde' | 'erreur'>('aucun');
   const [chargement, setChargement] = useState(true);
+  const [incompatible, setIncompatible] = useState(false);
   const modifieRef = useRef(false);
 
   // Charger le diagnostic
@@ -103,12 +86,22 @@ export default function RelecturePage() {
       }
 
       setDiagnostic(data);
-      const json = data.diagnostic_json || DIAGNOSTIC_PAR_DEFAUT;
+      const json = data.diagnostic_json;
+      // Seul un diagnostic produit par l'IA se relit ici (pas l'analyse rapide du moteur local)
+      if (!json || typeof json !== 'object' || !json.synthese || typeof json.synthese !== 'object' || !json.impact_financier) {
+        setIncompatible(true);
+        setChargement(false);
+        return;
+      }
       setD({
-        ...DIAGNOSTIC_PAR_DEFAUT,
         ...json,
-        synthese: { ...DIAGNOSTIC_PAR_DEFAUT.synthese, ...(json.synthese || {}) },
-        finance: { ...DIAGNOSTIC_PAR_DEFAUT.finance, ...(json.finance || {}) },
+        synthese: { situation: '', probleme_principal: '', accroche: '', ...json.synthese, actions_prioritaires: json.synthese.actions_prioritaires ?? [] },
+        points_friction: json.points_friction ?? [],
+        recommandations: json.recommandations ?? [],
+        plan_4_jours: json.plan_4_jours ?? [],
+        opportunites: json.opportunites ?? [],
+        alertes_rgpd: json.alertes_rgpd ?? [],
+        matrice: json.matrice ?? { quick_wins: [], projets_strategiques: [], optimisations_simples: [], a_eviter: [] },
       });
       setChargement(false);
     }
@@ -157,13 +150,28 @@ export default function RelecturePage() {
     );
   }
 
+  if (incompatible) {
+    return (
+      <div className="min-h-screen bg-gray-950 text-gray-100 flex items-center justify-center p-6">
+        <div className="max-w-lg rounded-xl border border-gray-700 bg-gray-900 p-6 text-center">
+          <h1 className="text-xl font-bold">Pas encore d’analyse IA pour {diagnostic?.entreprise || 'ce diagnostic'}</h1>
+          <p className="mt-3 text-sm text-gray-400">La relecture sert à corriger le rapport rédigé par l’IA. Ouvrez le diagnostic et cliquez sur « Générer l’analyse IA ».</p>
+          <div className="mt-5 flex justify-center gap-3">
+            <a href={`/diagnostic?id=${id}`} className="rounded-lg bg-orange-500 px-4 py-2 font-semibold text-white hover:bg-orange-600">Ouvrir le diagnostic</a>
+            <a href="/dashboard" className="rounded-lg bg-gray-700 px-4 py-2 font-semibold hover:bg-gray-600">← Tableau de bord</a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100 p-6">
       <div className="max-w-6xl mx-auto">
         {/* En-tête */}
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">️ Relecture du diagnostic</h1>
+            <h1 className="text-3xl font-bold">Relecture du diagnostic</h1>
             <p className="text-gray-400 mt-1">
               {diagnostic?.entreprise} · Modifiez les textes avant envoi
             </p>
@@ -175,8 +183,12 @@ export default function RelecturePage() {
             }`}>
               {etat === 'sauvegarde' && '✅ Sauvegardé'}
               {etat === 'erreur' && '❌ Erreur de sauvegarde'}
-              {etat === 'aucun' && '📝 Modifications en cours'}
+              {etat === 'aucun' && modifie && '📝 Modifications en cours'}
             </span>
+            <a href={`/diagnostic?id=${id}#envoi`}
+              className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">
+              Envoyer au client →
+            </a>
             <button onClick={() => router.push('/dashboard')}
               className="rounded-lg bg-gray-700 px-4 py-2 font-semibold hover:bg-gray-600">
               ← Retour
@@ -197,7 +209,83 @@ export default function RelecturePage() {
           </label>
         )}
 
-        {/* Rapport complet */}
+        {/* Éditeur : chaque champ modifié est enregistré automatiquement, les montants sont recalculés */}
+        <section className="mb-8 space-y-6 rounded-xl border border-blue-900 bg-gray-900 p-5 print:hidden">
+          <h2 className="text-lg font-bold">✏️ Modifier le contenu</h2>
+
+          <div className="grid gap-3">
+            <Champ label="Situation" valeur={d.synthese.situation} lignes={3}
+              onChange={(v) => changer((a) => ({ ...a, synthese: { ...a.synthese, situation: v } }))} />
+            <Champ label="Problème principal" valeur={d.synthese.probleme_principal} lignes={2}
+              onChange={(v) => changer((a) => ({ ...a, synthese: { ...a.synthese, probleme_principal: v } }))} />
+            <Champ label="Accroche (phrase d’introduction pour le client)" valeur={d.synthese.accroche} lignes={2}
+              onChange={(v) => changer((a) => ({ ...a, synthese: { ...a.synthese, accroche: v } }))} />
+            {d.synthese.actions_prioritaires.map((action, i) => (
+              <Champ key={i} label={`Action prioritaire ${i + 1}`} valeur={action}
+                onChange={(v) => changer((a) => ({ ...a, synthese: { ...a.synthese, actions_prioritaires: a.synthese.actions_prioritaires.map((x, j) => (j === i ? v : x)) } }))} />
+            ))}
+          </div>
+
+          <details open>
+            <summary className="cursor-pointer font-semibold text-gray-200">Points de friction ({d.points_friction.length})</summary>
+            <div className="mt-3 space-y-4">
+              {d.points_friction.map((p, i) => (
+                <div key={p.id ?? i} className="rounded-lg border border-gray-700 p-3 space-y-2">
+                  <Champ label="Titre" valeur={p.titre}
+                    onChange={(v) => changer((a) => ({ ...a, points_friction: a.points_friction.map((x, j) => (j === i ? { ...x, titre: v } : x)) }))} />
+                  <Champ label="Description" valeur={p.description} lignes={2}
+                    onChange={(v) => changer((a) => ({ ...a, points_friction: a.points_friction.map((x, j) => (j === i ? { ...x, description: v } : x)) }))} />
+                  <Nombre label="Heures perdues / semaine" valeur={p.impact_heures_semaine}
+                    onChange={(v) => changer((a) => ({ ...a, points_friction: a.points_friction.map((x, j) => (j === i ? { ...x, impact_heures_semaine: v } : x)) }))} />
+                </div>
+              ))}
+            </div>
+          </details>
+
+          <details open>
+            <summary className="cursor-pointer font-semibold text-gray-200">Solutions recommandées ({d.recommandations.length})</summary>
+            <div className="mt-3 space-y-4">
+              {d.recommandations.map((r, i) => {
+                const maj = (patch: Partial<Recommandation>) =>
+                  changer((a) => ({ ...a, recommandations: a.recommandations.map((x, j) => (j === i ? { ...x, ...patch } : x)) }));
+                return (
+                  <div key={r.id ?? i} className="rounded-lg border border-gray-700 p-3 space-y-2">
+                    <div className="grid gap-2 md:grid-cols-2">
+                      <Champ label="Outil" valeur={r.nom_outil} onChange={(v) => maj({ nom_outil: v })} />
+                      <label className="block text-xs text-gray-400">Case de la matrice
+                        <select value={r.quadrant} onChange={(e) => maj({ quadrant: e.target.value as Recommandation['quadrant'] })}
+                          className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white">
+                          {QUADRANTS.map((q) => <option key={q.valeur} value={q.valeur}>{q.libelle}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                    <Champ label="Bénéfice concret" valeur={r.benefice_concret} lignes={2} onChange={(v) => maj({ benefice_concret: v })} />
+                    <div className="grid gap-2 md:grid-cols-3">
+                      <Nombre label="Coût mensuel (€)" valeur={r.cout_mensuel_eur} onChange={(v) => maj({ cout_mensuel_eur: v })} />
+                      <Nombre label="Mise en place (€)" valeur={r.cout_mise_en_place_eur} onChange={(v) => maj({ cout_mise_en_place_eur: v })} />
+                      <Nombre label="Heures gagnées / semaine" valeur={r.heures_economisees_semaine} onChange={(v) => maj({ heures_economisees_semaine: v })} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </details>
+
+          {d.plan_4_jours.length > 0 && (
+            <details>
+              <summary className="cursor-pointer font-semibold text-gray-200">Plan d’action sur 4 jours</summary>
+              <div className="mt-3 space-y-2">
+                {d.plan_4_jours.map((etape, i) => (
+                  <Champ key={i} label={`Jour ${etape.jour}`} valeur={etape.action} lignes={2}
+                    onChange={(v) => changer((a) => ({ ...a, plan_4_jours: a.plan_4_jours.map((x, j) => (j === i ? { ...x, action: v } : x)) }))} />
+                ))}
+              </div>
+            </details>
+          )}
+        </section>
+
+        {/* Aperçu : exactement ce que verra le client */}
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-400">Aperçu client</h2>
         <RapportDiagnostic d={d} mode="consultant" />
       </div>
     </div>
