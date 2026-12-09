@@ -52,7 +52,12 @@ export async function POST(request: Request) {
   const cleAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !cleAnon) return NextResponse.json({ error: 'Service momentanément indisponible.' }, { status: 503 })
   const supabase = createClient(url, cleAnon, { auth: { persistSession: false, autoRefreshToken: false } })
-  const { data, error } = await supabase.rpc('get_rapport_partage', { p_lien: b.lien, p_compter: false })
+  let { data, error } = await supabase.rpc('get_rapport_partage', { p_lien: b.lien, p_compter: false })
+  if (error) {
+    // Script 06 pas encore exécuté dans Supabase : version à 1 paramètre (comme app/rapport/[id]/page.tsx)
+    ;({ data, error } = await supabase.rpc('get_rapport_partage', { p_lien: b.lien }))
+  }
+  if (error) console.error('[partenaire/demande] Lecture du rapport impossible :', error.message)
   const rapport = (error ? null : (data ?? [])[0]) as RapportPartage | null
   if (!rapport) return NextResponse.json({ error: 'Ce rapport n’est plus disponible.' }, { status: 404 })
 
