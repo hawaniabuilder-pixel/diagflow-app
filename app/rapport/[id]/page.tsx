@@ -11,7 +11,7 @@ import { connection } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import RapportDiagnostic from '../../components/RapportDiagnostic'
 import BoutonImprimer from '../../components/BoutonImprimer'
-import type { DiagnosticIA } from '../../lib/diagnostic-schema'
+import { estDiagnosticIA, type DiagnosticIA } from '../../lib/diagnostic-schema'
 import { couleurSure, couleurTexteSur, lienHttpsSur } from '../../lib/profil'
 
 export const metadata: Metadata = {
@@ -87,7 +87,7 @@ export default async function RapportPage({ params, searchParams }: {
       />
     )
   }
-  if (!rapport.diagnostic_json) {
+  if (!estDiagnosticIA(rapport.diagnostic_json)) {
     return <Message titre="Rapport en préparation" texte="Ce diagnostic n’est pas encore disponible. Revenez un peu plus tard." />
   }
 

@@ -15,7 +15,7 @@ const corpsSchema = z.object({
   lien: z.string().uuid(),
   nom: z.string().trim().min(1).max(120),
   telephone: z.string().trim().max(30).default(''),
-  email: z.string().trim().max(120).default(''),
+  email: z.string().trim().max(120).refine((v) => v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Email invalide').default(''),
   consentement: z.literal(true),
   site_web_2: z.string().optional(),
 })

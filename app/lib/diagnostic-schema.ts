@@ -147,6 +147,7 @@ export type Recommandation = {
   conformite_rgpd: boolean
   alerte_rgpd: string | null
   lien_site: string
+  lien_a_verifier?: boolean // le site proposé par l'IA ne répondait pas : lien retiré, à vérifier en relecture
 }
 
 // --- Sections réservées au template Premium ---
@@ -225,4 +226,13 @@ export type DiagnosticIA = {
     vigilance_requise: string
     mesures_recommandees: string[]
   }[]
+}
+
+// Un diagnostic produit par l'IA (et non par l'ancien moteur rapide local, au format différent) ?
+// À vérifier avant d'afficher RapportDiagnostic, qui planterait sur un autre format.
+export function estDiagnosticIA(j: unknown): j is DiagnosticIA {
+  if (!j || typeof j !== 'object') return false
+  const d = j as Partial<DiagnosticIA>
+  return !!d.synthese && typeof d.synthese === 'object' && !!d.impact_financier
+    && Array.isArray(d.recommandations) && Array.isArray(d.points_friction)
 }

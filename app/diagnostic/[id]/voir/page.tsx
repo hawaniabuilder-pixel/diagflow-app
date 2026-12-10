@@ -10,7 +10,7 @@ import { supabase } from '../../../lib/supabase'
 import { chargerMembres, chargerMonEquipe } from '../../../lib/equipe'
 import RapportDiagnostic from '../../../components/RapportDiagnostic'
 import BoutonImprimer from '../../../components/BoutonImprimer'
-import type { DiagnosticIA } from '../../../lib/diagnostic-schema'
+import { estDiagnosticIA, type DiagnosticIA } from '../../../lib/diagnostic-schema'
 
 type Diagnostic = {
   id: string
@@ -93,21 +93,21 @@ export default function VoirDiagnosticPartage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {estAdmin && diag.diagnostic_json && (
+            {estAdmin && estDiagnosticIA(diag.diagnostic_json) && (
               <a href={`/diagnostic/${diag.id}/relecture`}
                 className="rounded-lg border border-amber-500 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20">
                 ✏️ Modifier (Admin)
               </a>
             )}
-            {diag.diagnostic_json && <BoutonImprimer />}
+            {estDiagnosticIA(diag.diagnostic_json) && <BoutonImprimer />}
           </div>
         </div>
 
-        {diag.diagnostic_json ? (
+        {estDiagnosticIA(diag.diagnostic_json) ? (
           <RapportDiagnostic d={diag.diagnostic_json} mode="consultant" />
         ) : (
           <p className="rounded-xl border border-gray-700 bg-gray-800 p-8 text-center text-gray-300">
-            📝 Ce diagnostic n’a pas encore été analysé par l’IA : il n’y a rien à afficher pour l’instant.
+            📝 Ce diagnostic n’a pas encore d’analyse IA (ou seulement une analyse rapide sans IA) : il n’y a rien à afficher ici pour l’instant.
           </p>
         )}
       </div>

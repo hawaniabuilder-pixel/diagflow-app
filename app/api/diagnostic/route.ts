@@ -13,6 +13,7 @@ import { NOM_OUTIL_DIAGNOSTIC, configurationTemplate, construireMessageUtilisate
 import { calculerImpact, matriceDepuis } from '../../lib/calcul-financier'
 import { adapterAuTemplate, plafonnerHeuresParFriction } from '../../lib/adapter-template'
 import { TEMPLATES, type TemplateId } from '../../lib/templates'
+import { verifierLiensOutils } from '../../lib/verifier-liens'
 
 export const runtime = 'nodejs'
 // Une analyse peut prendre 1 à 3 minutes : on autorise jusqu'à 5 min (utile en production sur Vercel).
@@ -294,6 +295,10 @@ export async function POST(request: Request) {
       return echec('L’IA a renvoyé un diagnostic incomplet. Réessayez.', 502)
     }
     diagnostic = construireDiagnostic(verifie.data, input.taux_horaire, template)
+    // Les sites des outils proposés existent-ils vraiment ? (quelques secondes, en parallèle)
+    const { recos, bilan } = await verifierLiensOutils(diagnostic.recommandations)
+    diagnostic = { ...diagnostic, recommandations: recos }
+    log(`Liens vérifiés : ${bilan.verifies}, retirés : ${bilan.retires.length}`)
   } catch (e) {
     if (e instanceof Anthropic.APIError) {
       logErreur(`Erreur API Anthropic ${e.status} :`, e.message)

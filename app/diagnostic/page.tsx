@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 import { analyserTranscription } from '../lib/moteur-analyse';
-import { SECTEURS as SECTEURS_IA, ANCIENS_SECTEURS, TRANSCRIPTION_MIN, type DiagnosticIA } from '../lib/diagnostic-schema';
+import { SECTEURS as SECTEURS_IA, ANCIENS_SECTEURS, TRANSCRIPTION_MIN, estDiagnosticIA, type DiagnosticIA } from '../lib/diagnostic-schema';
 import { reponseIASimulee } from '../lib/demo-data';
 import type { TemplateId } from '../lib/templates';
 import RapportDiagnostic from '../components/RapportDiagnostic';
@@ -41,9 +41,6 @@ function objectifsVersIA(liste: string[]): string[] {
   return [...familles].slice(0, 4);
 }
 
-// Un diagnostic produit par l'IA (et non par le moteur rapide local) ?
-const estDiagnosticIA = (j: any): j is DiagnosticIA =>
-  !!j && typeof j === 'object' && !!j.synthese && typeof j.synthese === 'object' && !!j.impact_financier;
 
 const OUTILS_CATEGORIES = [
   { categorie: "Comptabilité & facturation", outils: ["Excel", "EBP", "Sage", "QuickBooks", "Pennylane", "Henrri", "Indy", "Axonaut"] },

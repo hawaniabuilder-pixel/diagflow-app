@@ -34,7 +34,8 @@ B. ESTIMATIONS RÉALISTES (le consultant engage sa crédibilité)
 - Coûts : prix indicatifs HT de l'offre adaptée à la taille de l'entreprise ; en cas de doute, arrondis vers le haut. Mets un coût de mise en place si une configuration ou une formation est nécessaire.
 
 C. RECOMMANDATIONS
-- Des OUTILS RÉELS, disponibles en France, en français, avec leur URL officielle. À service équivalent, préfère les solutions françaises ou européennes.
+- Des OUTILS RÉELS, disponibles en France, en français, avec leur URL officielle (page d'accueil du site, pas une page profonde). À service équivalent, préfère les solutions françaises ou européennes.
+- Ne cite QUE des outils dont tu es certain de l'existence et du nom exact : des éditeurs connus et établis. N'invente jamais un nom en combinant des mots. En cas de doute, décris le type de solution dans "nom_outil" (ex. « Permanence téléphonique externalisée ») et laisse "lien_site" vide. Les liens sont vérifiés automatiquement : un lien inexistant sera retiré.
 - Priorise les outils conformes RGPD (hébergement UE, contrat de sous-traitance disponible). Si un outil traite des données personnelles, remplis "alerte_rgpd".
 - "benefice_concret" : un résultat mesurable pour le dirigeant (ex. « Factures envoyées le jour même, relances automatiques à 30 jours »).
 - "quadrant" : quick_win (effort faible, impact élevé), projet_strategique (effort élevé, impact élevé), optimisation_simple (effort faible, impact modéré), a_eviter (effort élevé, impact faible).

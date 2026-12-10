@@ -259,6 +259,14 @@ export default function RelecturePage() {
                         </select>
                       </label>
                     </div>
+                    {r.lien_a_verifier && (
+                      <p className="rounded-lg border border-amber-600 bg-amber-950/40 p-2 text-xs text-amber-200">
+                        ⚠️ Le site proposé par l’IA pour cet outil ne répondait pas : le lien a été retiré du rapport.
+                        Vérifiez que l’outil existe bien sous ce nom, puis indiquez son adresse ci-dessous (ou remplacez l’outil).
+                      </p>
+                    )}
+                    <Champ label="Site de l’outil (https://…)" valeur={r.lien_site}
+                      onChange={(v) => maj({ lien_site: v.trim(), lien_a_verifier: v.trim() ? false : r.lien_a_verifier })} />
                     <Champ label="Bénéfice concret" valeur={r.benefice_concret} lignes={2} onChange={(v) => maj({ benefice_concret: v })} />
                     <div className="grid gap-2 md:grid-cols-3">
                       <Nombre label="Coût mensuel (€)" valeur={r.cout_mensuel_eur} onChange={(v) => maj({ cout_mensuel_eur: v })} />
