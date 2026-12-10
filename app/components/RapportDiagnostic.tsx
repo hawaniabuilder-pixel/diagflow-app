@@ -9,6 +9,7 @@ import { compteDansLesGains, SEMAINES_PAR_MOIS } from '../lib/calcul-financier'
 import { TEMPLATES, templateSur } from '../lib/templates'
 import { afficherPartenaire } from '../lib/partenaire'
 import SolutionPartenaire from './SolutionPartenaire'
+import ScoreMaturite from './ScoreMaturite'
 
 const euros = (n: number) =>
   new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
@@ -163,6 +164,9 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
           </p>
         </div>
       </div>
+
+      {/* Score de maturité + radar (calculé par le code) */}
+      <ScoreMaturite d={d} />
 
       {/* Transparence : comment les chiffres sont calculés */}
       <details className="break-inside-avoid rounded-xl border border-gray-700 bg-gray-900/60 p-4 text-sm text-gray-300">
