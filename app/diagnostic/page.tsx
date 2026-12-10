@@ -9,6 +9,7 @@ import { reponseIASimulee } from '../lib/demo-data';
 import type { TemplateId } from '../lib/templates';
 import RapportDiagnostic from '../components/RapportDiagnostic';
 import EnvoiClient from '../components/EnvoiClient';
+import PanneauQuestionnaire from '../components/PanneauQuestionnaire';
 import TemplateSelector from '../components/TemplateSelector';
 
 /* ---------- Listes du formulaire ---------- */
@@ -432,6 +433,7 @@ export default function DiagnosticPage() {
         statut: statutRef.current,
       });
       if (error) console.warn('[Vizion] Sauvegarde Supabase :', error.message);
+      else setDiagId(id); // le brouillon existe : le questionnaire préalable devient disponible
     } catch (e) {
       console.warn('[Vizion] Supabase indisponible :', e);
     }
@@ -676,6 +678,8 @@ export default function DiagnosticPage() {
                 </div>
                 <button onClick={remplirDemo} className="mt-4 text-xs text-purple-400 hover:text-purple-300 underline">🧪 Remplir avec des données de test</button>
               </section>
+
+              <PanneauQuestionnaire diagnosticId={diagId} entreprise={form.entreprise} />
 
               <section className="bg-gray-900 border border-gray-800 rounded-xl p-6">
                 <h2 className="text-lg font-semibold mb-4">🎯 Objectifs prioritaires</h2>

@@ -126,7 +126,7 @@ EN PLUS : SUIVI SUR 3 MOIS ("suivi_3_mois"), exactement 3 éléments (mois 1, 2 
 // ---------------------------------------------------------------------
 // Message envoyé avec les données de l'entreprise
 // ---------------------------------------------------------------------
-export function construireMessageUtilisateur(input: DiagnosticInput, template: TemplateId = 'complet') {
+export function construireMessageUtilisateur(input: DiagnosticInput, template: TemplateId = 'complet', questionnaire = '') {
   const objectifs = input.objectifs
     .map((v) => OBJECTIFS.find((o) => o.value === v)?.label ?? v)
     .join(', ')
@@ -147,7 +147,9 @@ DONNÉES DE L'ENTREPRISE :
 TRANSCRIPTION DE L'ENTRETIEN :
 <transcription>
 ${input.transcription}
-</transcription>`
+</transcription>${questionnaire ? `
+
+${questionnaire}` : ''}`
 }
 
 // ---------------------------------------------------------------------

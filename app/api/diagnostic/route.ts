@@ -14,6 +14,7 @@ import { calculerImpact, matriceDepuis } from '../../lib/calcul-financier'
 import { adapterAuTemplate, plafonnerHeuresParFriction } from '../../lib/adapter-template'
 import { TEMPLATES, type TemplateId } from '../../lib/templates'
 import { verifierLiensOutils } from '../../lib/verifier-liens'
+import { texteQuestionnairePourIA, type ReponsesQuestionnaire } from '../../lib/questionnaire'
 
 export const runtime = 'nodejs'
 // Une analyse peut prendre 1 à 3 minutes : on autorise jusqu'à 5 min (utile en production sur Vercel).
@@ -263,6 +264,14 @@ export async function POST(request: Request) {
     return erreur(message, status)
   }
 
+  // 3 ter. Réponses du dirigeant au questionnaire préalable (si le script 14 est installé et qu'il a répondu)
+  const { data: ligneQuestionnaire } = await supabase
+    .from('diagnostics').select('questionnaire_reponses').eq('id', diagnosticId).maybeSingle()
+  const questionnaire = texteQuestionnairePourIA(
+    (ligneQuestionnaire as { questionnaire_reponses?: ReponsesQuestionnaire | null } | null)?.questionnaire_reponses,
+  )
+  if (questionnaire) log('Questionnaire préalable joint à l’analyse.')
+
   // 4. Appel à Claude
   let diagnostic: DiagnosticIA
   try {
@@ -273,7 +282,7 @@ export async function POST(request: Request) {
       system: config.system,
       tools: [config.outil],
       tool_choice: { type: 'tool', name: NOM_OUTIL_DIAGNOSTIC },
-      messages: [{ role: 'user', content: construireMessageUtilisateur(input, template) }],
+      messages: [{ role: 'user', content: construireMessageUtilisateur(input, template, questionnaire) }],
     })
 
     log(`Réponse reçue en ${Math.round((Date.now() - debut) / 1000)} s —`,
