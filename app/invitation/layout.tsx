@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 // Les liens d'invitation sont secrets : on demande aux moteurs de recherche de ne pas les indexer
 export const metadata: Metadata = {
-  title: 'Invitation — Vizion',
+  title: 'Invitation',
   robots: { index: false, follow: false },
 }
 

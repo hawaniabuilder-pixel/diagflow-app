@@ -3,6 +3,7 @@
 import { ENTREPRISE, estACompleter } from '../lib/entreprise'
 import Link from 'next/link';
 const LIENS = [
+  { href: '/blog', texte: 'Blog' },
   { href: '/mentions-legales', texte: 'Mentions légales' },
   { href: '/cgv', texte: 'CGU / CGV' },
   { href: '/confidentialite', texte: 'Confidentialité' },

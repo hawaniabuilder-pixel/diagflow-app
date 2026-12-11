@@ -9,8 +9,9 @@ import { TEMPLATE_IDS, TEMPLATES, templateSur } from '../lib/templates'
 import { ANALYSES_OFFERTES_ESSAI, ENTREPRISE } from '../lib/entreprise'
 
 export const metadata: Metadata = {
-  title: 'Exemple de rapport — Vizion',
-  description: 'Un exemple complet de Vizion pour une PME française : points de friction, outils, plan d’action et gains en euros.',
+  title: 'Exemple de rapport de diagnostic digital PME',
+  description: 'Exemple complet de rapport de diagnostic digital pour une PME française : points de friction, outils recommandés, plan d’action et gains estimés en euros.',
+  alternates: { canonical: '/exemple' },
 }
 
 // Le consultant fictif qui « signe » l'exemple

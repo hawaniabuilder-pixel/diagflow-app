@@ -15,7 +15,7 @@ import {
 } from '../lib/entreprise'
 
 export const metadata: Metadata = {
-  title: 'CGU / CGV — Vizion',
+  title: 'CGU / CGV',
   description: 'Conditions générales d’utilisation et de vente du service Vizion.',
 }
 

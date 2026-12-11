@@ -2,9 +2,11 @@
 // ✏️ Les prix se règlent dans app/lib/entreprise.ts (offre Solo, offre Équipe)
 //    et app/lib/templates.ts (prix conseillés des rapports Express / Complet / Premium).
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import PiedDePageLegal from './components/PiedDePageLegal'
 import { TEMPLATE_IDS, TEMPLATES } from './lib/templates'
 import { SECTEURS } from './lib/diagnostic-schema'
+import { SITE_URL } from './lib/seo'
 import {
   ANALYSES_IA_INCLUSES,
   ANALYSES_OFFERTES_ESSAI,
@@ -17,9 +19,10 @@ import {
 } from './lib/entreprise'
 
 export const metadata: Metadata = {
-  title: 'vizion — De l’entretien au rapport à votre marque, prêt le jour même',
+  title: { absolute: 'Vizion Scan | Logiciel de diagnostic digital PME pour consultants' },
   description:
-    'Pour les consultants, experts-comptables et coachs : transformez un entretien avec un dirigeant de PME en rapport chiffré et plan d’action. Partout en France.',
+    'Consultants, experts-comptables, coachs : transformez un entretien avec un dirigeant de PME en diagnostic digital chiffré (outils, plan d’action, gains en euros) à votre marque, le jour même. 3 analyses offertes.',
+  alternates: { canonical: '/' },
 }
 
 // « Pourquoi pas une IA généraliste ? » : la comparaison avec le bricolage (notes de réunion + IA généraliste).
@@ -56,6 +59,10 @@ const PUBLIC = [
 
 const QUESTIONS = [
   {
+    q: 'Qu’est-ce qu’un diagnostic digital de PME ?',
+    r: 'Un diagnostic digital (ou audit numérique) fait le point sur la façon dont une PME travaille : outils utilisés, tâches répétitives, temps perdu, risques RGPD. Il se termine par un plan d’action priorisé et une estimation des gains en heures et en euros. Vizion Scan produit ce rapport à partir de l’entretien du consultant avec le dirigeant.',
+  },
+  {
     q: 'Faut-il s’y connaître en intelligence artificielle ?',
     r: `Non. Vous collez votre entretien, vous choisissez le format du rapport, et l’outil fait le reste. ${ANALYSES_OFFERTES_ESSAI} vraies analyses sont offertes à l’inscription, et le mode démo est illimité.`,
   },
@@ -72,6 +79,36 @@ const QUESTIONS = [
     r: 'Oui : partout en France, métropole et outre-mer. La ville et la région de l’entreprise sont prises en compte dans l’analyse.',
   },
 ]
+
+// Données structurées lues par Google et les IA : qui édite, ce que fait le logiciel, et la FAQ
+function donneesStructurees(soloAnnonce: boolean) {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: ENTREPRISE.nomCommercial,
+      url: SITE_URL,
+      email: ENTREPRISE.email,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: ENTREPRISE.nomCommercial,
+      url: SITE_URL,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      inLanguage: 'fr-FR',
+      description:
+        'Logiciel de diagnostic digital pour consultants qui accompagnent des PME : à partir d’un entretien avec le dirigeant, il produit un rapport chiffré à la marque du consultant (points de friction, outils, plan d’action, gains en euros).',
+      ...(soloAnnonce ? { offers: { '@type': 'Offer', price: TARIF_SOLO_MENSUEL, priceCurrency: 'EUR' } } : {}),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: QUESTIONS.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.r } })),
+    },
+  ]
+}
 
 const carte = 'rounded-xl border border-gray-700 bg-gray-800 p-6'
 
@@ -95,6 +132,7 @@ export default function Home() {
           <a href="/" className="text-2xl font-bold text-blue-400">{ENTREPRISE.nomCommercial}</a>
           <div className="flex items-center gap-4 sm:gap-6">
             <a href="#tarifs" className="text-gray-300 transition hover:text-white">Tarifs</a>
+            <Link href="/blog" className="text-gray-300 transition hover:text-white">Blog</Link>
             <a href="/login" className="text-gray-300 transition hover:text-white">Connexion</a>
             <a href="/signup" className="rounded-lg bg-orange-500 px-4 py-2 font-semibold transition hover:bg-orange-600">S’inscrire</a>
           </div>
@@ -103,12 +141,16 @@ export default function Home() {
 
       {/* Section principale */}
       <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(donneesStructurees(soloAnnonce)).replace(/</g, '\\u003c') }}
+        />
         <section className="container mx-auto px-6 py-20 text-center">
           <p className="mb-4 inline-block rounded-full border border-blue-800 bg-blue-950/50 px-4 py-1 text-sm text-blue-200">
             Pour les consultants qui accompagnent des PME, partout en France
           </p>
           <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-tight sm:text-5xl">
-            De l’entretien au rapport à votre marque, prêt le jour même
+            Le diagnostic digital des PME : de l’entretien au rapport à votre marque, prêt le jour même
           </h1>
           <p className="mx-auto mb-8 mt-6 max-w-2xl text-xl text-gray-400">
             Collez la transcription de votre rendez-vous avec un dirigeant de PME : vous obtenez un diagnostic chiffré

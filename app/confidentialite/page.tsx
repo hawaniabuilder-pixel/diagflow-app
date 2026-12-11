@@ -6,7 +6,7 @@ import PageLegale, { Info, Section } from '../components/PageLegale'
 import { ENTREPRISE, HEBERGEUR_DONNEES } from '../lib/entreprise'
 
 export const metadata: Metadata = {
-  title: 'Politique de confidentialité — Vizion',
+  title: 'Politique de confidentialité',
   description: 'Comment Vizion traite les données personnelles.',
 }
 

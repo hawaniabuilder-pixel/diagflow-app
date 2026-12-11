@@ -5,7 +5,7 @@ import PageLegale, { Info, Section } from '../components/PageLegale'
 import { ENTREPRISE, HEBERGEUR_DONNEES, HEBERGEUR_SITE } from '../lib/entreprise'
 
 export const metadata: Metadata = {
-  title: 'Mentions légales — Vizion',
+  title: 'Mentions légales',
   description: 'Éditeur, hébergeurs et contact du service Vizion.',
 }
 
