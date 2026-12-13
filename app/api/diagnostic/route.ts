@@ -23,6 +23,8 @@ export const maxDuration = 300
 // Modèle modifiable dans .env.local (ANTHROPIC_MODEL=...) sans toucher au code.
 // Remarque : claude-sonnet-4-20250514 a été retiré par Anthropic le 15 juin 2026.
 const MODELE = process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-6'
+// Temps maximum laissé à l'IA : 300 s (maxDuration) moins la vérification des liens et l'enregistrement
+const DELAI_IA_MS = 270_000
 
 const log = (...args: unknown[]) => console.log('[api/diagnostic]', ...args)
 const logErreur = (...args: unknown[]) => console.error('[api/diagnostic]', ...args)
@@ -283,6 +285,11 @@ export async function POST(request: Request) {
       tools: [config.outil],
       tool_choice: { type: 'tool', name: NOM_OUTIL_DIAGNOSTIC },
       messages: [{ role: 'user', content: construireMessageUtilisateur(input, template, questionnaire) }],
+    }, {
+      // Vercel coupe la fonction à 300 s (maxDuration). On s'arrête avant, sans nouvel essai,
+      // pour pouvoir rendre l'analyse au quota et afficher un message clair.
+      timeout: DELAI_IA_MS,
+      maxRetries: 0,
     })
 
     log(`Réponse reçue en ${Math.round((Date.now() - debut) / 1000)} s —`,
@@ -309,6 +316,10 @@ export async function POST(request: Request) {
     diagnostic = { ...diagnostic, recommandations: recos }
     log(`Liens vérifiés : ${bilan.verifies}, retirés : ${bilan.retires.length}`)
   } catch (e) {
+    if (e instanceof Anthropic.APIConnectionTimeoutError) {
+      logErreur(`Analyse trop longue (plus de ${DELAI_IA_MS / 1000} s), arrêtée.`)
+      return echec('L’analyse a pris trop de temps. Votre crédit d’analyse a été rendu : réessayez, ou choisissez le modèle Complet.', 504)
+    }
     if (e instanceof Anthropic.APIError) {
       logErreur(`Erreur API Anthropic ${e.status} :`, e.message)
       if (e.status === 401) return echec('Clé API Anthropic invalide. Vérifiez ANTHROPIC_API_KEY dans .env.local.', 500)
