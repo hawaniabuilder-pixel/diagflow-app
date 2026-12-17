@@ -163,11 +163,11 @@ export default function AccompagnementPage() {
             *Seulement 5 slots disponibles par semaine pour garantir la qualité de relecture humaine.
           </p>
         </section>
-        {/* SECTION GARANTIE ROI & APPEL À L'ACTION FINAL */}
+        {/* QUESTION AVANT DE COMMENCER & APPEL À L'ACTION FINAL */}
         <footer className="mt-16 rounded-2xl border border-emerald/20 bg-emerald/5 p-8 text-center backdrop-blur-md">
-          <h3 className="text-xl font-bold text-emerald mb-2">Garantie ROI 90 jours</h3>
+          <h3 className="text-xl font-bold text-emerald mb-2">Une question avant de commencer ?</h3>
           <p className="text-text-secondary max-w-2xl mx-auto mb-6">
-            Si notre accompagnement ne génère pas au moins 3x son coût en gains directs ou économies identifiées durant les 90 premiers jours, nous remboursons intégralement la différence. Zéro risque, 100% résultat mesurable.
+            Décrivez-nous votre entreprise et ce que vous voulez améliorer. Nous vous dirons franchement si cet accompagnement vous convient, avant toute commande.
           </p>
           
           <div className="inline-flex flex-col sm:flex-row gap-4 justify-center">
