@@ -50,6 +50,254 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
   {
+    slug: 'audit-ia-entreprise',
+    titre: 'Audit IA en entreprise : trier les idées et garder les 3 qui valent le coup',
+    titreSeo: 'Audit IA entreprise : méthode, prix et grille pour PME',
+    description: 'Audit IA entreprise : comment repérer les tâches utiles à confier à l’IA, les noter avec une grille simple, chiffrer le gain et financer l’audit en 2026.',
+    motCle: 'audit IA entreprise',
+    motsClesSecondaires: ['audit IA pour entreprises', 'diagnostic IA entreprise', 'diagnostic numérique gratuit', 'Diag Data IA'],
+    date: '2026-12-23',
+    auteur: 'Faouzi Ahamada, fondateur de Vizion Scan',
+    lecture: 9,
+    definition: 'Un audit IA en entreprise est un état des lieux des tâches que l’intelligence artificielle peut accélérer, et de celles qu’il vaut mieux lui refuser. On y note chaque idée selon le temps gagné, les données disponibles et le risque d’erreur. Il se termine par deux ou trois essais chiffrés.',
+    enBref: [
+      'Un audit IA part **des tâches de la semaine**, jamais d’une liste de logiciels.',
+      'Chaque idée reçoit **une note sur 12** : fréquence, travail sur du texte, données disponibles, risque en cas d’erreur.',
+      'On garde **3 idées au maximum**, testées pendant 30 jours avec une mesure avant et après.',
+      'Autodiagnostic public **gratuit en 15 minutes** ; Diag Data IA de Bpifrance à **6 000 € HT** après subvention, dès 10 salariés.',
+      'Deux règles à vérifier avant l’essai : le **RGPD** et la **maîtrise de l’IA** par l’équipe, demandée par le règlement européen.',
+    ],
+    introduction: [
+      'Le dirigeant a vu passer trois démonstrations d’IA ce mois-ci. Son assistante utilise déjà ChatGPT pour ses e-mails, sans l’avoir dit. Et personne ne sait répondre à la question simple : par quoi commence-t-on ? Un **audit IA entreprise** sert à y répondre en quelques heures, avec des chiffres.',
+      'Selon l’Insee, [18 % des entreprises de 10 salariés ou plus](https://www.insee.fr/fr/statistiques/9025878) utilisaient au moins une technologie d’IA en 2025, et 15 % de celles qui ont entre 10 et 49 salariés. Parmi les entreprises qui n’en utilisent aucune, 71 % répondent qu’elles n’en voient pas l’utilité. Parfois, elles ont raison. Un bon audit doit pouvoir conclure « pas ici ».',
+      'Ce guide s’adresse aux dirigeants de PME et aux consultants qui les accompagnent. Vous y trouverez la grille de notation, un exemple rempli, les prix et les aides vérifiés le 23 décembre 2026.',
+    ],
+    sections: [
+      {
+        titre: 'Que contient un audit IA entreprise ?',
+        paragraphes: ['Un audit IA répond à trois questions, dans cet ordre :'],
+        numerotee: true,
+        liste: [
+          '**Où part le temps ?** Les tâches répétées chaque semaine, avec leur durée et la personne qui les fait.',
+          '**Où l’IA peut-elle aider ?** Une note pour chaque tâche, avec la raison.',
+          '**Que teste-t-on en premier ?** Deux ou trois essais, un responsable, une date de fin et un chiffre à atteindre.',
+        ],
+        apres: [
+          'Il ne remplace pas un état des lieux plus large. Si les devis sont encore sur papier, l’IA n’aura rien à lire : commencez par un [audit digital de PME](/blog/audit-digital-pme), qui regarde aussi les outils, les ressaisies et les appels manqués.',
+        ],
+        sousSections: [
+          {
+            titre: 'Audit IA ou diagnostic IA ?',
+            paragraphes: [
+              'Les deux expressions désignent souvent la même mission. « Diagnostic IA entreprise » est plutôt employé pour les formats courts ou publics, « audit IA » pour une mission payante avec entretiens et rapport. Regardez les livrables écrits sur le devis, pas le nom.',
+            ],
+          },
+        ],
+      },
+      {
+        titre: 'Comment faire un audit IA en 5 étapes ?',
+        paragraphes: [
+          'Pour une entreprise de 5 à 50 personnes, prévoyez deux entretiens d’une heure et une demi-journée d’analyse. C’est un ordre de grandeur, à ajuster selon le nombre de métiers.',
+        ],
+        sousSections: [
+          {
+            titre: 'Demander d’abord ce que l’équipe utilise déjà',
+            paragraphes: [
+              'Posez la question sans menace : « Quels outils d’IA avez-vous ouverts ce mois-ci, et pour quoi faire ? » Les réponses montrent les vrais besoins. Elles montrent aussi les risques, par exemple un fichier clients collé dans un compte gratuit.',
+            ],
+          },
+          {
+            titre: 'Lister 10 tâches répétées',
+            paragraphes: [
+              'Faites raconter la semaine dernière, jour par jour. Notez pour chaque tâche la durée, la fréquence et le document de départ : un e-mail, une photo, un tableau, un appel. Dix lignes suffisent.',
+            ],
+          },
+          {
+            titre: 'Noter chaque tâche sur 12',
+            paragraphes: [
+              'Appliquez la grille ci-dessous avec la personne qui fait le travail. Le dirigeant sous-estime souvent les corrections à faire après coup ; la personne concernée les connaît.',
+            ],
+          },
+          {
+            titre: 'Chiffrer les 3 meilleures',
+            paragraphes: [
+              'La formule : **heures par semaine × coût horaire × 45 semaines**, puis une part de temps gagné prudente. Retirez ensuite le prix des abonnements et le temps de relecture. Un gain qui disparaît avec 20 minutes de relecture par jour n’en est pas un.',
+            ],
+          },
+          {
+            titre: 'Tester 30 jours, puis décider',
+            paragraphes: [
+              'Une tâche, une ou deux personnes, une mesure avant et une mesure après. Au bout de 30 jours, trois issues : on garde, on corrige, on arrête. Écrivez la règle d’arrêt avant de commencer, sinon l’essai dure un an.',
+            ],
+          },
+        ],
+        appelApres: true,
+      },
+      {
+        titre: 'La grille de notation à copier',
+        paragraphes: ['Donnez de 1 à 3 points par critère. Le total va de 4 à 12.'],
+        tableau: {
+          colonnes: ['Critère', '1 point', '2 points', '3 points'],
+          lignes: [
+            ['Fréquence', 'Quelques fois par an', 'Chaque mois', 'Chaque semaine ou plus'],
+            [
+              'Travail sur du texte',
+              'Geste, visite, négociation',
+              'Texte et calculs mêlés',
+              'Lire, résumer, rédiger, classer',
+            ],
+            [
+              'Données disponibles',
+              'Dans la tête de quelqu’un',
+              'Éparpillées (papier, e-mails)',
+              'Au même endroit, lisibles',
+            ],
+            [
+              'Risque si l’IA se trompe',
+              'Argent, sécurité ou droits d’une personne',
+              'Client mécontent, rattrapable',
+              'Erreur vue et corrigée à la relecture',
+            ],
+          ],
+        },
+        apres: [
+          '**10 à 12 : à tester.** **7 à 9 : à préparer**, souvent parce que les données sont dispersées. **6 ou moins : à laisser de côté.** Une tâche qui obtient 1 point au dernier critère ne part jamais sans relecture humaine, quel que soit son total.',
+        ],
+      },
+      {
+        titre: 'Exemple d’audit IA dans une menuiserie de 12 personnes',
+        paragraphes: [
+          '**Cas fictif**, construit pour montrer la méthode. L’entreprise fabrique et pose des fenêtres. Le conducteur de travaux écrit ses comptes rendus le soir, et l’assistante répond aux demandes de devis entre deux appels.',
+        ],
+        tableau: {
+          colonnes: ['Tâche', 'Fréquence', 'Texte', 'Données', 'Risque', 'Total', 'Décision'],
+          lignes: [
+            ['Comptes rendus de chantier', '3', '3', '2', '3', '11', 'À tester'],
+            ['Premier jet des réponses aux demandes de devis', '3', '3', '3', '2', '11', 'À tester'],
+            ['Résumé des appels d’offres', '2', '3', '3', '2', '10', 'À tester'],
+            ['Chiffrage automatique des devis', '3', '1', '1', '1', '6', 'À laisser'],
+            ['Tri des candidatures', '1', '2', '2', '1', '6', 'À laisser'],
+          ],
+        },
+        apres: [
+          'Le chiffrage paraissait pourtant être la meilleure idée au départ. Les prix de pose sont dans la tête du patron, et une erreur coûte un chantier. Quant au tri des candidatures, le recrutement figure parmi les usages que le règlement européen classe en principe « à haut risque ».',
+        ],
+        sousSections: [
+          {
+            titre: 'Le calcul du gain',
+            tableau: {
+              colonnes: ['Tâche retenue', 'Heures par semaine', 'Coût sur 45 semaines (35 €/h)', 'Si l’IA fait gagner la moitié'],
+              lignes: [
+                ['Comptes rendus', '4 h', '6 300 €', '3 150 €'],
+                ['Réponses aux demandes', '3 h', '4 725 €', '2 362 €'],
+                ['Appels d’offres', '2 h', '3 150 €', '1 575 €'],
+                ['Total', '9 h', '14 175 €', 'Environ 7 090 €'],
+              ],
+            },
+            apres: [
+              'Avec 5 abonnements à 25 € par mois, soit 1 500 € par an, il reste environ 5 600 €. La moitié du temps gagnée est une hypothèse de travail : l’essai de 30 jours sert justement à la vérifier.',
+            ],
+          },
+        ],
+      },
+      {
+        titre: 'Combien coûte un audit IA pour une PME ?',
+        paragraphes: [
+          'Voici les repères publics relevés le 23 décembre 2026. Les tarifs privés viennent des sites de prestataires français et varient beaucoup selon le nombre d’entretiens.',
+        ],
+        tableau: {
+          colonnes: ['Format', 'Contenu', 'Prix'],
+          lignes: [
+            ['Autodiag IA (Bpifrance)', '32 questions en ligne, 15 minutes', 'Gratuit'],
+            [
+              'Audit privé d’une journée',
+              'Entretiens, idées classées, feuille de route',
+              'À partir d’environ 1 300 € HT',
+            ],
+            [
+              'Diag Data IA (Bpifrance)',
+              '8 jours d’expert sur 3 mois maximum',
+              '10 000 € HT, soit 6 000 € HT après subvention',
+            ],
+            [
+              'Audit complet, ETI ou grand groupe',
+              'Plusieurs sites, plusieurs métiers',
+              '15 000 à 40 000 € selon un prestataire',
+            ],
+          ],
+        },
+        sousSections: [
+          {
+            titre: 'Quelles aides pour un diagnostic IA en 2026 ?',
+            paragraphes: [
+              'Le [Diag Data IA de Bpifrance](https://diag.bpifrance.fr/diag-data-ia) est subventionné à 40 % dans le cadre de France 2030. Il vise les entreprises françaises de 10 à 2 000 salariés, avec plus d’un million d’euros de chiffre d’affaires. L’expert est choisi et agréé par Bpifrance.',
+              'En dessous de 10 salariés, commencez par l’[Autodiag IA présenté par France Num](https://www.francenum.gouv.fr/guides-et-conseils/strategie-numerique/diagnostic-numerique/autodiag-ia-evaluez-la-capacite-de). Il demande un compte gratuit chez Bpifrance et affiche le résultat tout de suite. Vos tâches n’y sont pas chiffrées : la grille plus haut complète bien ce premier résultat.',
+            ],
+          },
+        ],
+      },
+      {
+        titre: 'Que vérifier côté RGPD et règlement européen ?',
+        liste: [
+          '**Les données envoyées** : pas de fichier clients, de fiche de paie ni de donnée de santé dans un outil dont vous n’avez pas lu les conditions.',
+          '**L’entraînement** : cherchez dans les réglages si vos textes servent à entraîner l’IA, et désactivez l’option si elle existe.',
+          '**La relecture** : un nom, une personne, avant tout envoi à un client.',
+          '**La formation** : l’article 4 du [règlement européen sur l’IA, modifié en juillet 2026](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=OJ:L_202601744), demande aux entreprises qui utilisent l’IA de prendre des mesures pour développer la maîtrise de ces outils par leur personnel.',
+        ],
+        apres: [
+          'Une page suffit pour commencer : outils autorisés, données interdites, personne à prévenir. France Num résume les [règles juridiques à respecter pour utiliser l’IA](https://www.francenum.gouv.fr/guides-et-conseils/intelligence-artificielle/regles-juridiques-ia-commercants-artisans) dans une petite entreprise. Pour un cas sensible, demandez l’avis d’un juriste.',
+        ],
+      },
+      {
+        titre: 'Que doit contenir le rapport ?',
+        liste: [
+          'Une page de synthèse que le dirigeant peut lire debout.',
+          'La liste des tâches avec leur note et la raison de la note.',
+          'Les idées **refusées**, avec l’explication. C’est la partie qui évite les achats inutiles.',
+          'Trois essais au maximum : outil, coût mensuel, responsable, date de fin, chiffre à atteindre.',
+          'Les règles d’usage pour l’équipe, sur une page.',
+        ],
+        apres: [
+          'Méfiez-vous d’un rapport qui recommande dix outils et n’en écarte aucun. Pour voir une présentation claire, avec problèmes, gains estimés et plan d’action, ouvrez cet [exemple de rapport](/exemple).',
+          'Vous êtes consultant ? Vizion Scan part de la transcription de votre entretien et prépare le rapport de diagnostic digital, avec les gains calculés à partir du taux horaire. Vous relisez, corrigez et validez avant l’envoi. Si vous êtes dirigeant et préférez confier le travail, voyez l’[accompagnement pour les PME](/accompagnement).',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'Combien coûte un audit IA en entreprise ?',
+        r: 'L’Autodiag IA de Bpifrance est gratuit. Une journée d’audit privé démarre autour de 1 300 € HT d’après les tarifs affichés en décembre 2026. Le Diag Data IA de Bpifrance coûte 10 000 € HT, dont 40 % pris en charge : il reste 6 000 € HT à payer pour une entreprise éligible.',
+      },
+      {
+        q: 'Existe-t-il un diagnostic IA gratuit ?',
+        r: 'Oui. L’Autodiag IA, proposé par Bpifrance et présenté par France Num, pose 32 questions et prend environ 15 minutes. Il faut créer un compte gratuit. Le résultat situe votre entreprise par rapport aux autres répondants, sans entretien ni calcul du temps perdu sur vos propres tâches.',
+      },
+      {
+        q: 'Combien de temps dure un audit IA ?',
+        r: 'Pour une petite entreprise, comptez deux entretiens d’une heure et environ une demi-journée d’analyse. Le Diag Data IA est plus long : 8 jours d’expert, répartis sur 3 mois au maximum. Ajoutez ensuite 30 jours d’essai avant de décider si un outil reste ou non.',
+      },
+      {
+        q: 'Un audit IA est-il obligatoire ?',
+        r: 'Aucun texte n’impose un « audit IA » à toutes les PME. En revanche, le RGPD s’applique dès que l’outil traite des données personnelles, et le règlement européen sur l’IA demande des mesures pour former les personnes qui l’utilisent. L’audit aide à faire cette liste, sans remplacer un avis juridique.',
+      },
+      {
+        q: 'Quelle différence entre un audit IA et un audit digital ?',
+        r: 'L’audit digital regarde toute l’organisation : outils, ressaisies, devis, factures, appels manqués. De son côté, l’audit IA se limite aux tâches qu’une intelligence artificielle peut accélérer. Si vos informations sont encore sur papier ou dispersées dans des e-mails, commencez par l’audit digital, puis revenez à l’IA.',
+      },
+    ],
+    appelMilieu: {
+      texte: 'Vous réalisez des diagnostics pour des PME ? Vizion Scan transforme votre entretien en rapport chiffré à votre marque.',
+      bouton: 'Tester Vizion Scan gratuitement',
+      lien: '/signup',
+    },
+    appel: {
+      titre: 'Passez de l’entretien au rapport chiffré',
+      texte: 'Collez votre entretien, relisez, envoyez le rapport à votre marque. 3 analyses offertes, sans carte bancaire.',
+      bouton: 'Essayer Vizion Scan gratuitement',
+      lien: '/signup',
+    },
+  },
+  {
     slug: 'audit-digital-pme',
     titre: 'Audit digital PME : la méthode complète, avec un exemple et un modèle',
     titreSeo: 'Audit digital PME : méthode, exemple et modèle gratuit',
@@ -248,6 +496,7 @@ export const ARTICLES: Article[] = [
       {
         titre: 'Faut-il utiliser l’IA pour réaliser un audit digital ?',
         paragraphes: [
+          'Pour savoir quelles tâches de l’entreprise confier à l’IA, voyez notre [méthode d’audit IA en entreprise](/blog/audit-ia-entreprise). Ici, on parle de l’audit lui-même.',
           'L’IA ne remplace pas l’entretien ni le jugement du consultant. En revanche, elle fait gagner beaucoup de temps sur **la rédaction**, souvent l’étape la plus longue : relire ses notes, structurer, chercher des outils adaptés, mettre en page.',
           'Vizion Scan a été conçu pour cela. Le consultant colle la transcription de l’entretien ; le logiciel produit un rapport structuré (points de friction, outils utilisés par les PME françaises, plan d’action, gains calculés à partir du taux horaire). Le consultant **relit, corrige et valide** chaque recommandation, puis envoie le rapport à son logo par un lien sécurisé. Les tarifs sont sur la [page Tarifs](/#tarifs).',
         ],
