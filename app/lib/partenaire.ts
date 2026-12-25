@@ -38,7 +38,7 @@ const MOTS_TELEPHONE = [
   /t[ée]l[ée]phone\s+(sonne|n['’]arr[êe]te\s+pas)/i,
 ]
 
-function contientMotTelephone(texte: string | undefined | null) {
+export function contientMotTelephone(texte: string | undefined | null) {
   return !!texte && MOTS_TELEPHONE.some((m) => m.test(texte))
 }
 

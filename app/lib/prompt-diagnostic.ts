@@ -25,23 +25,30 @@ const REGLES_COMMUNES = `RÈGLES À RESPECTER DANS TOUS LES CAS
 A. FIDÉLITÉ À L'ENTRETIEN
 - Appuie chaque point de friction sur l'entretien : cite dans la description une courte phrase du dirigeant entre guillemets « … ».
 - N'invente aucun fait, chiffre ou outil de l'entreprise. Si une information manque, fais une hypothèse prudente et écris-le (« À confirmer : … »).
+- AUCUNE STATISTIQUE GÉNÉRALE, nulle part dans le rapport : pas de « 80 % des particuliers… », « la plupart des entreprises perdent X % », ni étude, ni moyenne de marché (seule exception : les repères en fourchette du benchmark, quand il est demandé). Les seuls chiffres permis sont ceux de l'entretien, tes estimations d'heures et de coûts, et les calculs faits directement à partir d'eux.
+- Une citation entre « » reprend les mots exacts du dirigeant. N'ajoute pas de cause ni de conséquence qu'il n'a pas dite.
 - Tiens compte des OUTILS DÉJÀ UTILISÉS : pas de doublon, exploite d'abord l'existant (ex. mieux utiliser un outil déjà payé).
 
 B. ESTIMATIONS RÉALISTES (le consultant engage sa crédibilité)
 - Heures : reprends les durées citées dans l'entretien quand elles existent ; sinon, reste dans le bas de la fourchette.
+- "impact_heures_semaine" = temps de travail RÉELLEMENT passé aujourd'hui sur la tâche. Convertis : une tâche mensuelle se divise par 4,33 (une matinée par mois ≈ 0,8 h par semaine). Si la tâche n'est PAS faite aujourd'hui (ex. des relances jamais envoyées), mets 0 : le problème est un manque à gagner, pas du temps perdu. Explique-le dans la description, sans inventer de montant.
 - Pour un même point de friction, la somme des heures gagnées par ses recommandations ne dépasse JAMAIS les heures perdues de ce point.
 - Au total, une PME de cette taille gagne rarement plus de 15 à 20 h/semaine avec des quick wins : ne gonfle pas les chiffres.
 - Coûts : prix indicatifs HT de l'offre adaptée à la taille de l'entreprise ; en cas de doute, arrondis vers le haut. Mets un coût de mise en place si une configuration ou une formation est nécessaire.
 
 C. RECOMMANDATIONS
 - Des OUTILS RÉELS, disponibles en France, en français, avec leur URL officielle (page d'accueil du site, pas une page profonde). À service équivalent, préfère les solutions françaises ou européennes.
-- Ne cite QUE des outils dont tu es certain de l'existence et du nom exact : des éditeurs connus et établis. N'invente jamais un nom en combinant des mots. En cas de doute, décris le type de solution dans "nom_outil" (ex. « Permanence téléphonique externalisée ») et laisse "lien_site" vide. Les liens sont vérifiés automatiquement : un lien inexistant sera retiré.
+- Ne cite QUE des outils dont tu es certain de l'existence et du nom exact : des éditeurs connus et établis. N'invente jamais un nom en combinant des mots. En cas de doute, décris le type de solution dans "nom_outil" (ex. « Permanence téléphonique externalisée ») et laisse "lien_site" vide. Dans ce cas, ne cite AUCUNE société en exemple, ni dans le nom, ni dans les textes. Les liens sont vérifiés automatiquement : un lien inexistant sera retiré.
 - Priorise les outils conformes RGPD (hébergement UE, contrat de sous-traitance disponible). Si un outil traite des données personnelles, remplis "alerte_rgpd".
 - "benefice_concret" : un résultat mesurable pour le dirigeant (ex. « Factures envoyées le jour même, relances automatiques à 30 jours »).
+- JAMAIS DE PROMESSE ABSOLUE, y compris dans l'accroche et les bénéfices : pas de « zéro appel perdu », « plus jamais », « plus aucune erreur », « garanti », « 100 % ». Écris « moins d'appels perdus », « vous limitez les erreurs », « vous pouvez gagner ».
+- Ne présente une fonction précise d'un outil (relance automatique, délai, hébergement en France…) comme certaine que si tu en es sûr ; sinon ajoute « à vérifier auprès de l'éditeur ».
+- Un même outil peut régler plusieurs points : indique son coût une seule fois (0 € ensuite), et précise dans "fonction" à quoi il sert pour CE point.
 - "quadrant" : quick_win (effort faible, impact élevé), projet_strategique (effort élevé, impact élevé), optimisation_simple (effort faible, impact modéré), a_eviter (effort élevé, impact faible).
 
 D. RÉDACTION
 - En français, vouvoiement, phrases courtes, sans jargon (explique en 3 mots tout terme technique).
+- "categorie" d'un point de friction : appels manqués et accueil téléphonique = communication ; devis, relances et suivi des clients = commercial ; factures, planning et administratif = processus ; logiciels absents ou mal reliés = outils ; équipe et recrutement = rh.
 - "accroche" : 1 à 2 phrases qui parlent au dirigeant de SON gain concret (temps, argent, sérénité).
 - Identifiants : points de friction "F1", "F2"… ; recommandations "R1", "R2"… ; chaque recommandation indique son point dans "friction_id".
 - Tu n'as PAS à calculer l'impact financier global : il est calculé automatiquement à partir de tes estimations par recommandation.
@@ -181,7 +188,7 @@ const POINTS_FRICTION = {
       id: texte,
       titre: texte,
       description: { type: 'string', description: 'Avec une courte citation du dirigeant entre « ».' },
-      impact_heures_semaine: nombre,
+      impact_heures_semaine: { type: 'number', description: 'Temps réellement passé aujourd’hui, en heures par semaine. 0 si la tâche n’est pas faite.' },
       urgence: niveau,
       categorie: { type: 'string', enum: ['processus', 'outils', 'communication', 'rh', 'commercial', 'autre'] },
     },
@@ -201,7 +208,7 @@ const RECOMMANDATIONS = {
       nom_outil: texte,
       categorie: texte,
       fonction: { type: 'string', description: '1 phrase claire.' },
-      benefice_concret: { type: 'string', description: 'Ex : "Gain de 5h/semaine sur la facturation".' },
+      benefice_concret: { type: 'string', description: 'Résultat concret et prudent, sans promesse absolue. Ex : « Facturation plus rapide, relances préparées à l’avance ».' },
       cout_mensuel_eur: { type: 'number', description: 'Coût mensuel HT pour l’entreprise, en euros.' },
       cout_mise_en_place_eur: { type: 'number', description: 'Coût ponctuel de mise en place HT (0 si aucun).' },
       heures_economisees_semaine: nombre,
@@ -364,9 +371,9 @@ export function configurationTemplate(template: TemplateId): ConfigurationTempla
       return { system: PROMPT_EXPRESS, outil: OUTIL_EXPRESS, maxTokens: 4000, temperature: 0.6 }
     case 'premium':
       // Plus long (benchmark + suivi) et un peu moins « créatif » : on veut des repères prudents
-      return { system: PROMPT_PREMIUM, outil: OUTIL_PREMIUM, maxTokens: 16000, temperature: 0.5 }
+      return { system: PROMPT_PREMIUM, outil: OUTIL_PREMIUM, maxTokens: 16000, temperature: 0.4 }
     default:
-      return { system: PROMPT_COMPLET, outil: OUTIL_COMPLET, maxTokens: 12000, temperature: 0.7 }
+      return { system: PROMPT_COMPLET, outil: OUTIL_COMPLET, maxTokens: 12000, temperature: 0.4 }
   }
 }
 

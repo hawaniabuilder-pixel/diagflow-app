@@ -22,6 +22,10 @@ function lienSur(url: string) {
 const COULEUR_URGENCE = { faible: 'bg-gray-600', moyenne: 'bg-yellow-700', élevée: 'bg-red-700' } as const
 
 // « vide » : le texte affiché quand une case de la matrice n'a aucune solution (au lieu d'un simple tiret)
+// « 0,75 h » (virgule française), et rien du tout quand il n'y a pas d'heures à gagner
+const heuresFr = (n: number) => (Number(n) || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 })
+const heuresGagnees = (n: number) => (n > 0 ? ` · ${heuresFr(n)} h/sem. gagnées` : '')
+
 const QUADRANTS: { cle: Recommandation['quadrant']; titre: string; aide: string; vide: string; bord: string; fond: string; texte: string }[] = [
   { cle: 'quick_win', titre: '⚡ Quick wins', aide: 'Effort faible · impact élevé → à faire en premier', vide: 'Aucune pour l’instant.', bord: 'border-green-600', fond: 'bg-green-950/40', texte: 'text-green-300' },
   { cle: 'projet_strategique', titre: '🎯 Projets stratégiques', aide: 'Effort élevé · impact élevé → à planifier', vide: 'Aucun pour l’instant.', bord: 'border-blue-600', fond: 'bg-blue-950/40', texte: 'text-blue-300' },
@@ -160,7 +164,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
           <p className="mt-1 text-3xl font-bold">{euros(f.roi_annuel)}</p>
           <p className="mt-1 text-xs text-gray-300">
             après {euros(f.cout_outils_annuel + f.cout_mise_en_place)} de coûts
-            {f.retour_investissement_mois != null && f.cout_mise_en_place > 0 && ` · rentabilisé en ${f.retour_investissement_mois.toLocaleString('fr-FR')} mois`}
+            {f.retour_investissement_mois != null && f.cout_mise_en_place > 0 && (f.retour_investissement_mois < 1 ? ' · rentabilisé en moins d’un mois (estimation)' : ` · rentabilisé en ${f.retour_investissement_mois.toLocaleString('fr-FR')} mois (estimation)`)}
           </p>
         </div>
       </div>
@@ -228,7 +232,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
                       <p className="mt-1 font-medium text-green-300">✔ {r.benefice_concret}</p>
                       <p className="mt-1 text-xs text-gray-400">
                         {euros(r.cout_mensuel_eur)}/mois HT{r.cout_mise_en_place_eur > 0 && ` + ${euros(r.cout_mise_en_place_eur)} de mise en place`}
-                        {' · '}{r.heures_economisees_semaine} h/sem. gagnées
+                        {heuresGagnees(r.heures_economisees_semaine)}
                       </p>
                       {r.alerte_rgpd && <p className="mt-1 text-xs text-yellow-200">⚠ RGPD : {r.alerte_rgpd}</p>}
                     </div>
@@ -261,7 +265,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{p.titre}</span>
                   <span className={`rounded px-2 py-0.5 text-xs text-white ${COULEUR_URGENCE[p.urgence] ?? 'bg-gray-600'}`}>urgence {p.urgence}</span>
-                  <span className="text-xs text-gray-300">≈ {p.impact_heures_semaine} h/sem. perdues</span>
+                  <span className="text-xs text-gray-300">{p.impact_heures_semaine > 0 ? `≈ ${heuresFr(p.impact_heures_semaine)} h/sem. perdues` : 'manque à gagner, sans temps perdu'}</span>
                 </div>
                 <p className="mt-2 text-sm text-gray-300">{p.description}</p>
               </li>
@@ -273,7 +277,9 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
         <Carte titre="Par où commencer ? La matrice effort / impact">
           <div className="grid gap-3 sm:grid-cols-2">
             {QUADRANTS.map((q) => {
-              const recos = d.recommandations.filter((r) => r.quadrant === q.cle)
+              // Un outil qui règle plusieurs points n'est écrit qu'une fois par case
+              const recos = d.recommandations.filter((r, i, liste) => r.quadrant === q.cle
+                && liste.findIndex((x) => x.quadrant === q.cle && x.nom_outil.trim() === r.nom_outil.trim()) === i)
               return (
                 <div key={q.cle} className={`break-inside-avoid rounded-lg border-2 p-4 ${q.bord} ${q.fond}`}>
                   <p className={`font-semibold ${q.texte}`}>{q.titre}</p>
@@ -293,6 +299,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
             {conseillees.map((r) => {
               const quadrant = QUADRANTS.find((q) => q.cle === r.quadrant)
               const lien = lienSur(r.lien_site)
+              const point = d.points_friction.find((p) => p.id === r.friction_id)
               return (
                 <li key={r.id} className="break-inside-avoid rounded-lg bg-gray-900/60 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -301,12 +308,13 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
                       : <span className="font-semibold text-blue-200">{r.nom_outil}</span>}
                     {quadrant && <span className={`text-xs ${quadrant.texte}`}>{quadrant.titre}</span>}
                   </div>
+                  {point?.titre && <p className="mt-1 text-xs text-gray-400">Pour : {point.titre}</p>}
                   <p className="mt-1 text-sm text-gray-300">{r.fonction}</p>
                   <p className="mt-2 text-sm font-medium text-green-300">✔ {r.benefice_concret}</p>
                   <p className="mt-2 text-xs text-gray-400">
                     {euros(r.cout_mensuel_eur)}/mois HT
                     {r.cout_mise_en_place_eur > 0 && ` + ${euros(r.cout_mise_en_place_eur)} de mise en place`}
-                    {' · '}{r.heures_economisees_semaine} h/sem. gagnées · complexité {r.complexite}
+                    {heuresGagnees(r.heures_economisees_semaine)} · complexité {r.complexite}
                   </p>
                   {r.alerte_rgpd && <p className="mt-2 text-xs text-yellow-200">⚠ RGPD : {r.alerte_rgpd}</p>}
                 </li>

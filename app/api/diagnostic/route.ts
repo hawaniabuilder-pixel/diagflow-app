@@ -13,6 +13,7 @@ import { diagnosticRequestSchema, type DiagnosticIA, type DiagnosticInput } from
 import { NOM_OUTIL_DIAGNOSTIC, configurationTemplate, construireMessageUtilisateur } from '../../lib/prompt-diagnostic'
 import { calculerImpact, matriceDepuis } from '../../lib/calcul-financier'
 import { adapterAuTemplate, plafonnerHeuresParFriction } from '../../lib/adapter-template'
+import { fiabiliser } from '../../lib/fiabilite-rapport'
 import { TEMPLATES, type TemplateId } from '../../lib/templates'
 import { verifierLiensOutils } from '../../lib/verifier-liens'
 import { texteQuestionnairePourIA, type ReponsesQuestionnaire } from '../../lib/questionnaire'
@@ -148,16 +149,17 @@ const reponseIASchema = z.object({
 // Les calculs financiers sont faits ici, en code, et non par l'IA :
 // un modèle de langage peut se tromper en arithmétique, le code non.
 // (mêmes formules que l'écran de relecture : app/lib/calcul-financier.ts)
-function construireDiagnostic(brut: z.infer<typeof reponseIASchema>, tauxHoraire: number, template: TemplateId): DiagnosticIA {
+function construireDiagnostic(brut: z.infer<typeof reponseIASchema>, tauxHoraire: number, template: TemplateId, entretien: string): DiagnosticIA {
   const base: DiagnosticIA = {
     ...brut,
     benchmark_secteur: brut.benchmark_secteur ? { ...brut.benchmark_secteur, avertissement: '' } : undefined,
     matrice: matriceDepuis(brut.recommandations),
     impact_financier: calculerImpact(brut.recommandations, tauxHoraire),
   }
+  // 0) Garde-fous : statistiques sans source, sociétés citées en exemple, appels manqués bien classés
   // 1) Pas plus d'heures gagnées que d'heures perdues, point par point
   // 2) On garde seulement les parties du template choisi, puis on recalcule les montants
-  return adapterAuTemplate(plafonnerHeuresParFriction(base), template)
+  return adapterAuTemplate(plafonnerHeuresParFriction(fiabiliser(base, entretien)), template)
 }
 
 function resumeTexte(d: DiagnosticIA, entreprise: string, template: TemplateId) {
@@ -312,7 +314,7 @@ export async function POST(request: Request) {
       logErreur('Réponse IA au mauvais format :', verifie.error.issues.slice(0, 5))
       return echec('L’IA a renvoyé un diagnostic incomplet. Réessayez.', 502)
     }
-    diagnostic = construireDiagnostic(verifie.data, input.taux_horaire, template)
+    diagnostic = construireDiagnostic(verifie.data, input.taux_horaire, template, `${input.transcription}\n${questionnaire}`)
     // Les sites des outils proposés existent-ils vraiment ? (quelques secondes, en parallèle)
     const { recos, bilan } = await verifierLiensOutils(diagnostic.recommandations)
     diagnostic = { ...diagnostic, recommandations: recos }

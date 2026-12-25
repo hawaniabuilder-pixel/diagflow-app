@@ -16,8 +16,12 @@ export function plafonnerHeuresParFriction(d: DiagnosticIA): DiagnosticIA {
   const recommandations = d.recommandations.map((r) => ({ ...r }))
   for (const f of d.points_friction) {
     const perdues = Number(f.impact_heures_semaine)
-    if (!(perdues > 0)) continue
     const liees = recommandations.filter((r) => r.friction_id === f.id && compteDansLesGains(r))
+    // Aucun temps perdu aujourd'hui (ex. des relances jamais faites) : aucune heure à gagner non plus
+    if (!(perdues > 0)) {
+      for (const r of liees) r.heures_economisees_semaine = 0
+      continue
+    }
     const gagnees = liees.reduce((s, r) => s + Math.max(0, Number(r.heures_economisees_semaine) || 0), 0)
     if (gagnees <= perdues) continue
     const ratio = perdues / gagnees
