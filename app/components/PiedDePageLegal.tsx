@@ -3,6 +3,7 @@
 import { ENTREPRISE, estACompleter } from '../lib/entreprise'
 import Link from 'next/link';
 const LIENS = [
+  { href: '/test-facture-electronique', texte: 'Test facture électronique' },
   { href: '/blog', texte: 'Blog' },
   { href: '/mentions-legales', texte: 'Mentions légales' },
   { href: '/cgv', texte: 'CGU / CGV' },
