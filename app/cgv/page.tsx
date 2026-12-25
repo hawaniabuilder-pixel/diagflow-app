@@ -5,6 +5,7 @@
 import type { Metadata } from 'next'
 import PageLegale, { Info, Section } from '../components/PageLegale'
 import {
+  ABONNEMENTS_OUVERTS,
   ANALYSES_IA_INCLUSES,
   ANALYSES_OFFERTES_ESSAI,
   JOURS_CORRECTIONS,
@@ -75,6 +76,9 @@ export default function CgvPage() {
             dispose de ses {ANALYSES_OFFERTES_ESSAI} analyses IA offertes.
           </li>
         </ul>
+        {!ABONNEMENTS_OUVERTS && (
+          <p><strong>Les abonnements Solo et Équipe ne sont pas encore ouverts.</strong> Les règles ci-dessous s’appliqueront à leur ouverture.</p>
+        )}
         <p>
           Les abonnements sont mensuels et sans engagement. Le paiement se fait par carte bancaire sur la page sécurisée de Stripe,
           avec un prélèvement automatique chaque mois. Si l’abonnement est souscrit pendant l’essai gratuit, le premier prélèvement

@@ -8,6 +8,7 @@ import { TEMPLATE_IDS, TEMPLATES } from './lib/templates'
 import { SECTEURS } from './lib/diagnostic-schema'
 import { SITE_URL } from './lib/seo'
 import {
+  ABONNEMENTS_OUVERTS,
   ANALYSES_IA_INCLUSES,
   ANALYSES_OFFERTES_ESSAI,
   ENTREPRISE,
@@ -100,7 +101,7 @@ function donneesStructurees(soloAnnonce: boolean) {
       inLanguage: 'fr-FR',
       description:
         'Logiciel de diagnostic digital pour consultants qui accompagnent des PME : à partir d’un entretien avec le dirigeant, il produit un rapport chiffré à la marque du consultant (points de friction, outils, plan d’action, gains en euros).',
-      ...(soloAnnonce ? { offers: { '@type': 'Offer', price: TARIF_SOLO_MENSUEL, priceCurrency: 'EUR' } } : {}),
+      ...(soloAnnonce ? { offers: { '@type': 'Offer', price: TARIF_SOLO_MENSUEL, priceCurrency: 'EUR', ...(ABONNEMENTS_OUVERTS ? {} : { availability: 'https://schema.org/PreOrder' }) } } : {}),
     },
     {
       '@context': 'https://schema.org',
@@ -255,11 +256,11 @@ export default function Home() {
         <section id="tarifs" className="scroll-mt-8 bg-gray-800/30 py-20">
           <div className="container mx-auto px-6">
             <h2 className="text-center text-3xl font-bold">Tarifs</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-center text-gray-400">Sans engagement. Prix hors taxes.</p>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-gray-400">Sans engagement. Prix hors taxes.{!ABONNEMENTS_OUVERTS && ' Les abonnements ouvrent bientôt : vous pouvez déjà essayer gratuitement.'}</p>
             <div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
               {/* Solo */}
               <div className={carte}>
-                <p className="text-lg font-bold">💼 Solo</p>
+                <p className="text-lg font-bold">💼 Solo{!ABONNEMENTS_OUVERTS && <span className="ml-2 rounded-full border border-amber-500/60 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-200">Ouverture prochaine</span>}</p>
                 <p className="mt-1 text-sm text-gray-400">Pour un consultant indépendant</p>
                 <p className="mt-4 text-3xl font-bold">
                   {soloAnnonce ? <>{TARIF_SOLO_MENSUEL} €<span className="text-base font-medium text-gray-400"> / mois</span></> : <span className="text-2xl">Tarif communiqué au lancement</span>}
@@ -283,7 +284,7 @@ export default function Home() {
               {/* Équipe */}
               <div className="relative rounded-xl border border-purple-500 bg-purple-950/30 p-6">
                 <span className="absolute -top-3 left-6 rounded-full bg-purple-600 px-3 py-0.5 text-xs font-semibold">{JOURS_ESSAI} jours d’essai gratuit</span>
-                <p className="text-lg font-bold">👥 Équipe</p>
+                <p className="text-lg font-bold">👥 Équipe{!ABONNEMENTS_OUVERTS && <span className="ml-2 rounded-full border border-amber-500/60 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-200">Ouverture prochaine</span>}</p>
                 <p className="mt-1 text-sm text-gray-400">Pour un cabinet</p>
                 <p className="mt-4 text-3xl font-bold">{PRIX_OFFRE_EQUIPE} €<span className="text-base font-medium text-gray-400"> / mois</span></p>
                 <p className="text-sm text-gray-400">pour {PLACES_OFFRE_EQUIPE} consultants, soit {Math.round((PRIX_OFFRE_EQUIPE / PLACES_OFFRE_EQUIPE) * 10) / 10} € par personne</p>

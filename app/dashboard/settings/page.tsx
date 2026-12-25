@@ -24,7 +24,7 @@ import { chargerUtilisationIA, dateRenouvellement, NOMS_OFFRES, type Utilisation
 import {
   actualiserAbonnementSolo, chargerAbonnementSolo, ouvrirEspaceClientSolo, payerOffreSolo, texteAbonnement, type Abonnement,
 } from '../../lib/paiement'
-import { ANALYSES_IA_INCLUSES, ANALYSES_OFFERTES_ESSAI, PLACES_OFFRE_EQUIPE, PRIX_OFFRE_EQUIPE, TARIF_SOLO_MENSUEL } from '../../lib/entreprise'
+import { ABONNEMENTS_OUVERTS, ANALYSES_IA_INCLUSES, ANALYSES_OFFERTES_ESSAI, MESSAGE_ABONNEMENTS_BIENTOT, PLACES_OFFRE_EQUIPE, PRIX_OFFRE_EQUIPE, TARIF_SOLO_MENSUEL } from '../../lib/entreprise'
 import { exporterMesDonnees, supprimerMonCompte } from '../../lib/compte'
 
 const DELAI_AUTOSAVE_MS = 30_000 // 30 secondes
@@ -750,7 +750,10 @@ export default function SettingsPage() {
 
               <CarteOffre titre="💼 Solo" prix={`${TARIF_SOLO_MENSUEL ?? 29} € HT / mois`} actuelle={offreActuelle === 'solo'}
                 details={[`${ANALYSES_IA_INCLUSES} analyses IA par mois`, 'Les 3 formats de rapport', 'Sans engagement']}>
-                {peutPrendreSolo && (
+                {peutPrendreSolo && !ABONNEMENTS_OUVERTS && (
+                  <p className="rounded-lg border border-amber-700/60 bg-amber-950/30 p-3 text-sm text-amber-100">{MESSAGE_ABONNEMENTS_BIENTOT}</p>
+                )}
+                {peutPrendreSolo && ABONNEMENTS_OUVERTS && (
                   <button type="button" onClick={passerEnSolo} disabled={actionOffre !== null}
                     className="w-full rounded-lg bg-orange-500 px-4 py-3 text-sm font-semibold transition hover:bg-orange-600 disabled:opacity-50">
                     {actionOffre === 'payer' ? 'Ouverture de Stripe…' : `💳 Passer en Solo — ${TARIF_SOLO_MENSUEL ?? 29} €/mois`}

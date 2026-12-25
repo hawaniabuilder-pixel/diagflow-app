@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabase'
 import { chargerProfil, finEmail, PROFIL_DEFAUT, type Profil } from '../../lib/profil'
 import { lienMailto } from '../../lib/relances'
-import { ANALYSES_IA_INCLUSES, ANALYSES_OFFERTES_ESSAI } from '../../lib/entreprise'
+import { ABONNEMENTS_OUVERTS, ANALYSES_IA_INCLUSES, ANALYSES_OFFERTES_ESSAI, MESSAGE_ABONNEMENTS_BIENTOT } from '../../lib/entreprise'
 import {
   chargerInvitations, chargerMembres, chargerMonEquipe, emailInvitation, etatLicence, infoRole, joursRestants,
   JOURS_ESSAI, lienDemandeActivation, lienInvitation, messageErreurEquipe, PLACES_OFFRE_EQUIPE, PRIX_OFFRE_EQUIPE,
@@ -338,7 +338,7 @@ export default function EquipePage() {
 
             {/* Carte tarif */}
             <aside className="rounded-xl border border-blue-700 bg-gradient-to-b from-blue-950/60 to-gray-800 p-6">
-              <p className="text-sm font-semibold uppercase tracking-wider text-blue-300">Offre Équipe</p>
+              <p className="text-sm font-semibold uppercase tracking-wider text-blue-300">Offre Équipe{!ABONNEMENTS_OUVERTS && ' · ouverture prochaine'}</p>
               <p className="mt-2 text-4xl font-bold">{PRIX_OFFRE_EQUIPE} €<span className="text-base font-medium text-gray-300"> / mois</span></p>
               <ul className="mt-5 space-y-2 text-sm text-gray-200">
                 <li>✓ {PLACES_OFFRE_EQUIPE} places Admin ou Consultant</li>
@@ -393,7 +393,10 @@ export default function EquipePage() {
                   )}
 
                   {/* 💳 Payer (pas encore d'abonnement) */}
-                  {estAdmin && !abonnementEnCours(abonnement) && !equipe.licence_active && (
+                  {estAdmin && !abonnementEnCours(abonnement) && !equipe.licence_active && !ABONNEMENTS_OUVERTS && (
+                    <p className="mt-3 rounded-lg border border-amber-700/60 bg-amber-950/30 p-3 text-sm text-amber-100">{MESSAGE_ABONNEMENTS_BIENTOT}</p>
+                  )}
+                  {estAdmin && !abonnementEnCours(abonnement) && !equipe.licence_active && ABONNEMENTS_OUVERTS && (
                     <>
                       <button type="button" onClick={payer} disabled={paiement !== null}
                         className="mt-3 inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold transition hover:bg-orange-600 disabled:opacity-50">

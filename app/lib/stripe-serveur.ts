@@ -9,6 +9,7 @@
 //   SUPABASE_SECRET_KEY    clé secrète Supabase (sb_secret_… ou l'ancienne « service_role »)
 import Stripe from 'stripe'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { MESSAGE_ABONNEMENTS_BIENTOT } from './entreprise'
 import { getSupabaseServeur } from './supabase-serveur'
 
 export { getSupabaseServeur } // (défini dans supabase-serveur.ts, partagé avec les emails)
@@ -34,8 +35,9 @@ export function configurationManquante(prix: 'STRIPE_PRICE_EQUIPE' | 'STRIPE_PRI
   const manquantes = ['STRIPE_SECRET_KEY', prix, 'SUPABASE_SECRET_KEY', 'NEXT_PUBLIC_SUPABASE_URL']
     .filter((nom) => !process.env[nom])
   if (manquantes.length === 0) return null
-  logErreur('Variables manquantes dans .env.local :', manquantes.join(', '))
-  return `Le paiement n’est pas encore configuré (il manque dans .env.local : ${manquantes.join(', ')}).`
+  // Le détail technique reste dans les journaux du serveur : le client voit un message simple.
+  logErreur('Variables manquantes :', manquantes.join(', '))
+  return MESSAGE_ABONNEMENTS_BIENTOT
 }
 
 // --- Qui fait la demande ? Il doit être connecté ET Admin de son équipe -----------

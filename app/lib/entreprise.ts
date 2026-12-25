@@ -55,6 +55,11 @@ export const ANALYSES_OFFERTES_ESSAI = 3 // essai gratuit, au total (doit corres
 export const TARIF_HORAIRE = 60 // € HT de l'heure, compté par demi-heure
 export const JOURS_CORRECTIONS = 14 // délai pour demander la série de corrections comprise
 
+// Abonnements Solo et Équipe : passe à true le jour où le paiement Stripe est branché (clés dans Vercel).
+// Tant que c'est false, le site affiche « Ouverture prochaine » et aucun bouton de paiement.
+export const ABONNEMENTS_OUVERTS: boolean = false
+export const MESSAGE_ABONNEMENTS_BIENTOT = `Les abonnements ouvrent bientôt. Pour être prévenu de l’ouverture, écrivez à ${ENTREPRISE.email}.`
+
 // Offre ÉQUIPE (déjà utilisée par la page Équipe)
 export const PRIX_OFFRE_EQUIPE = 99 // € HT par mois
 export const PLACES_OFFRE_EQUIPE = 5

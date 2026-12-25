@@ -4,6 +4,7 @@
 // 3. Enregistre (ou met à jour) le diagnostic dans Supabase
 // 4. Demande l'analyse à Claude, avec le prompt du TEMPLATE choisi (Express / Complet / Premium)
 // 5. Calcule l'impact financier et enregistre le résultat (+ template et prix conseillé)
+import { ABONNEMENTS_OUVERTS, MESSAGE_ABONNEMENTS_BIENTOT } from '../../lib/entreprise'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
@@ -241,6 +242,7 @@ export async function POST(request: Request) {
   if (erreurQuota) {
     const message = erreurQuota.message ?? ''
     if (/ESSAI_TERMINE/.test(message)) {
+      if (!ABONNEMENTS_OUVERTS) return erreur(`Vos 3 analyses IA offertes sont utilisées. ${MESSAGE_ABONNEMENTS_BIENTOT} Le 🧪 Mode Démo reste gratuit et illimité.`, 402)
       return erreur('Vos 3 analyses IA offertes sont utilisées. Pour continuer : offre Solo (29 € HT par mois, 30 analyses) dans Paramètres → Mon offre, ou offre Équipe si vous êtes plusieurs. Le 🧪 Mode Démo reste gratuit et illimité.', 402)
     }
     if (/QUOTA_ATTEINT/.test(message)) {
