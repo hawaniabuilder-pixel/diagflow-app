@@ -58,7 +58,8 @@ export default function ScoreMaturite({ d }: { d: DiagnosticIA }) {
   const s = calculerScoreMaturite(d)
   if (!d.points_friction?.length) return null
   const gain = s.apres - s.actuel
-  const plusFaible = [...s.piliers].sort((a, b) => a.actuel - b.actuel)[0]
+  const evalues = s.piliers.filter((p) => p.nbPoints > 0)
+  const plusFaible = [...evalues].sort((a, b) => a.actuel - b.actuel)[0]
 
   return (
     <section className="break-inside-avoid rounded-xl border border-gray-700 bg-gray-800 p-6">
@@ -84,11 +85,15 @@ export default function ScoreMaturite({ d }: { d: DiagnosticIA }) {
               <li key={p.id}>
                 <div className="flex justify-between text-gray-300">
                   <span>{p.libelle}</span>
-                  <span className="tabular-nums">{p.actuel}{p.apres > p.actuel && <span className="text-green-300"> → {p.apres}</span>}</span>
+                  {p.nbPoints > 0
+                    ? <span className="tabular-nums">{p.actuel}{p.apres > p.actuel && <span className="text-green-300"> → {p.apres}</span>}</span>
+                    : <span className="text-gray-400">non évalué</span>}
                 </div>
                 <div className="relative mt-1 h-1.5 rounded-full bg-gray-700">
-                  <div className="absolute inset-y-0 left-0 rounded-full bg-green-500/40" style={{ width: `${p.apres}%` }} />
-                  <div className="absolute inset-y-0 left-0 rounded-full bg-orange-500" style={{ width: `${p.actuel}%` }} />
+                  {p.nbPoints > 0 && <>
+                    <div className="absolute inset-y-0 left-0 rounded-full bg-green-500/40" style={{ width: `${p.apres}%` }} />
+                    <div className="absolute inset-y-0 left-0 rounded-full bg-orange-500" style={{ width: `${p.actuel}%` }} />
+                  </>}
                 </div>
               </li>
             ))}
@@ -99,18 +104,20 @@ export default function ScoreMaturite({ d }: { d: DiagnosticIA }) {
             </p>
           )}
         </div>
-        <div>
-          <Radar piliers={s.piliers} />
+        {/* Un radar a besoin d'au moins 3 domaines évalués */}
+        {evalues.length >= 3 && <div>
+          <Radar piliers={evalues} />
           <p className="mt-1 flex flex-wrap justify-center gap-4 text-xs text-gray-400">
             <span><span className="mr-1 inline-block h-2 w-4 rounded bg-orange-500 align-middle" />Aujourd’hui</span>
             <span><span className="mr-1 inline-block h-0 w-4 border-t-2 border-dashed border-green-500 align-middle" />Après le plan</span>
           </p>
-        </div>
+        </div>}
       </div>
       <details className="mt-4 text-xs text-gray-400">
         <summary className="cursor-pointer">ℹ️ Comment ce score est-il calculé ?</summary>
         <p className="mt-2">
-          Chaque domaine part de 85/100 (aucune difficulté signalée ne veut pas dire « parfait »). Chaque point de friction relevé pendant
+          Un domaine dont l’entretien n’a fait ressortir aucune difficulté est « non évalué » : il ne compte pas dans le score.
+          Les autres partent de 85/100. Chaque point de friction relevé pendant
           l’entretien retire des points selon son urgence et le temps qu’il fait perdre chaque semaine. Le score « après le plan » tient compte
           des solutions conseillées et du temps qu’elles font gagner. C’est un repère pour mesurer vos progrès, pas une note absolue :
           il pourra être recalculé lors d’un point de suivi.

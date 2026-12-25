@@ -130,6 +130,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
   const template = templateSur(d.template) // anciens diagnostics sans template = Complet
   const infos = TEMPLATES[template]
   const express = template === 'express'
+  const actions = d.synthese.actions_prioritaires.filter((a) => a.trim())
   // Les solutions « à éviter pour l'instant » sont montrées à part (et ne comptent pas dans les gains)
   const conseillees = d.recommandations.filter(compteDansLesGains)
   const ecartees = d.recommandations.filter((r) => !compteDansLesGains(r))
@@ -208,11 +209,11 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
       <Carte titre="Synthèse">
         <p className="text-gray-300">{d.synthese.situation}</p>
         <p className="mt-2 text-gray-300"><strong className="text-white">Problème principal :</strong> {d.synthese.probleme_principal}</p>
-        {!express && (
+        {!express && actions.length > 0 && (
           <>
-            <p className="mt-4 text-sm font-semibold text-gray-200">Les 3 actions prioritaires</p>
+            <p className="mt-4 text-sm font-semibold text-gray-200">{actions.length === 3 ? 'Les 3 actions prioritaires' : 'Les actions prioritaires'}</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-gray-300">
-              {d.synthese.actions_prioritaires.map((a, i) => <li key={i}>{a}</li>)}
+              {actions.map((a, i) => <li key={i}>{a}</li>)}
             </ol>
           </>
         )}
@@ -318,7 +319,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
                   </div>
                   {point?.titre && <p className="mt-1 text-xs text-gray-400">Pour : {point.titre}</p>}
                   <p className="mt-1 text-sm text-gray-300">{r.fonction}</p>
-                  <p className="mt-2 text-sm font-medium text-green-300">✔ {r.benefice_concret}</p>
+                  {r.benefice_concret && <p className="mt-2 text-sm font-medium text-green-300">✔ {r.benefice_concret}</p>}
                   <p className="mt-2 text-xs text-gray-400">
                     {prixMensuel(r.cout_mensuel_eur)}
                     {r.cout_mise_en_place_eur > 0 && ` + ${euros(r.cout_mise_en_place_eur)} de mise en place`}
@@ -350,7 +351,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
         </Carte>
 
         {/* Plan 4 jours */}
-        <Carte titre="Votre plan d’action sur 4 jours">
+        {d.plan_4_jours.length > 0 && <Carte titre="Votre plan d’action sur 4 jours">
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((jour) => (
               <li key={jour} className="break-inside-avoid rounded-lg bg-gray-900/60 p-4">
@@ -368,7 +369,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
               </li>
             ))}
           </ol>
-        </Carte>
+        </Carte>}
 
         {/* Opportunités */}
         {d.opportunites.length > 0 && (
@@ -379,7 +380,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
                   <p className="font-medium">{o.titre}</p>
                   <p className="mt-1 text-xs text-blue-200">⏱ {o.delai_mise_en_oeuvre}</p>
                   <p className="mt-2 text-sm text-gray-300">{o.description}</p>
-                  {o.prerequis.length > 0 && <p className="mt-2 text-xs text-gray-400">Prérequis : {o.prerequis.join(', ')}</p>}
+                  {o.prerequis.some((p) => p.trim()) && <p className="mt-2 text-xs text-gray-400">Prérequis : {o.prerequis.filter((p) => p.trim()).join(', ')}</p>}
                 </li>
               ))}
             </ul>
@@ -403,7 +404,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
             {d.alertes_rgpd.map((a, i) => (
               <li key={i} className="text-sm text-gray-300">
                 <strong className="text-yellow-200">{a.nom_outil}</strong> : {texteVigilance(a.vigilance_requise)}
-                {a.mesures_recommandees.length > 0 && <span className="text-gray-400"> → {a.mesures_recommandees.join(' · ')}</span>}
+                {a.mesures_recommandees.some((m) => m.trim()) && <span className="text-gray-400"> → {a.mesures_recommandees.filter((m) => m.trim()).join(' · ')}</span>}
               </li>
             ))}
           </ul>

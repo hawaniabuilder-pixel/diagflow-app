@@ -3,7 +3,8 @@
 //
 // Principe (simple et explicable au dirigeant) :
 //  - 5 piliers, chacun relié aux catégories des points de friction ;
-//  - chaque pilier part de 85 (« aucune difficulté signalée » ≠ « parfait ») ;
+//  - un pilier sans aucun point relevé est « non évalué » : il n'est ni noté, ni compté dans la moyenne ;
+//  - les autres partent de 85 ;
 //  - chaque point de friction retire des points selon son urgence et le temps qu'il fait perdre ;
 //  - « après le plan » : pour les points couverts par une solution conseillée, la pénalité d'urgence
 //    est divisée par deux et les heures perdues sont réduites des heures que les solutions font gagner.
@@ -65,7 +66,8 @@ export function calculerScoreMaturite(d: Pick<DiagnosticIA, 'points_friction' | 
     return { ...p, actuel: borne(BASE - perteActuelle), apres: borne(BASE - perteApres), nbPoints: points.length }
   })
 
-  const moyenne = (cle: 'actuel' | 'apres') => Math.round(piliers.reduce((s, p) => s + p[cle], 0) / piliers.length)
+  const evalues = piliers.filter((p) => p.nbPoints > 0)
+  const moyenne = (cle: 'actuel' | 'apres') => (evalues.length ? Math.round(evalues.reduce((s, p) => s + p[cle], 0) / evalues.length) : BASE)
   const actuel = moyenne('actuel')
   const apres = Math.max(actuel, moyenne('apres'))
   return { actuel, apres, piliers, niveau: niveauDeScore(actuel), niveauApres: niveauDeScore(apres) }

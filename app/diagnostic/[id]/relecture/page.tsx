@@ -8,13 +8,28 @@ import { supabase } from '../../../lib/supabase';
 import { besoinTelephoneDetecte, PARTENAIRE } from '../../../lib/partenaire';
 import { recalculer } from '../../../lib/calcul-financier';
 import RapportDiagnostic from '../../../components/RapportDiagnostic';
-import type { DiagnosticIA, Recommandation } from '../../../lib/diagnostic-schema';
+import type { BenchmarkSecteur, DiagnosticIA, Niveau, Positionnement, Recommandation } from '../../../lib/diagnostic-schema';
 const QUADRANTS: { valeur: Recommandation['quadrant']; libelle: string }[] = [
   { valeur: 'quick_win', libelle: '⚡ Quick win (effort faible, impact élevé)' },
   { valeur: 'projet_strategique', libelle: '🎯 Projet stratégique (effort élevé, impact élevé)' },
   { valeur: 'optimisation_simple', libelle: '🔧 Optimisation simple (effort faible, impact modéré)' },
   { valeur: 'a_eviter', libelle: '⛔ À éviter (effort élevé, impact faible)' },
 ];
+
+const NIVEAUX: { valeur: Niveau; libelle: string }[] = [
+  { valeur: 'faible', libelle: 'Faible' },
+  { valeur: 'moyenne', libelle: 'Moyenne' },
+  { valeur: 'élevée', libelle: 'Élevée' },
+];
+
+const POSITIONS: { valeur: Positionnement; libelle: string }[] = [
+  { valeur: 'en_avance', libelle: 'En avance' },
+  { valeur: 'dans_la_moyenne', libelle: 'Dans la moyenne' },
+  { valeur: 'en_retard', libelle: 'En retard' },
+];
+
+// Les listes du rapport dont chaque élément se modifie ou se retire
+type Liste = 'points_friction' | 'recommandations' | 'plan_4_jours' | 'opportunites' | 'alertes_rgpd' | 'suivi_3_mois';
 
 type Diagnostic = {
   id: string;
@@ -46,6 +61,44 @@ function Champ({ label, valeur, onChange, lignes = 1 }: { label: string; valeur:
   );
 }
 
+// Une liste de phrases : une par ligne
+function ChampListe({ label, valeur, onChange }: { label: string; valeur: string[]; onChange: (v: string[]) => void }) {
+  return <Champ label={label} valeur={(valeur ?? []).join('\n')} lignes={Math.max(3, (valeur ?? []).length + 1)} onChange={(v) => onChange(v ? v.split('\n') : [])} />;
+}
+
+function Choix<T extends string>({ label, valeur, options, onChange }: { label: string; valeur: T; options: { valeur: T; libelle: string }[]; onChange: (v: T) => void }) {
+  return (
+    <label className="block text-xs text-gray-400">{label}
+      <select value={valeur} onChange={(e) => onChange(e.target.value as T)}
+        className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-blue-500">
+        {options.map((o) => <option key={o.valeur} value={o.valeur}>{o.libelle}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function Bloc({ titre, ouvert = false, children }: { titre: string; ouvert?: boolean; children: React.ReactNode }) {
+  return (
+    <details open={ouvert}>
+      <summary className="cursor-pointer font-semibold text-gray-200">{titre}</summary>
+      <div className="mt-3 space-y-4">{children}</div>
+    </details>
+  );
+}
+
+function Fiche({ nom, onRetirer, attention = '', children }: { nom: string; onRetirer: () => void; attention?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-2 rounded-lg border border-gray-700 p-3">
+      {children}
+      <button type="button" aria-label={`Retirer « ${nom} » du rapport`}
+        onClick={() => { if (window.confirm(`Retirer « ${nom} » du rapport ? Ce texte sera perdu.${attention}`)) onRetirer(); }}
+        className="rounded-lg border border-red-800 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-950/50">
+        Retirer du rapport
+      </button>
+    </div>
+  );
+}
+
 function Nombre({ label, valeur, onChange }: { label: string; valeur: number; onChange: (v: number) => void }) {
   return (
     <label className="block text-xs text-gray-400">{label}
@@ -68,6 +121,7 @@ export default function RelecturePage() {
   const [chargement, setChargement] = useState(true);
   const [incompatible, setIncompatible] = useState(false);
   const modifieRef = useRef(false);
+  const version = useRef(0); // augmente à chaque modification
 
   // Charger le diagnostic
   useEffect(() => {
@@ -113,12 +167,15 @@ export default function RelecturePage() {
     if (chargement) return;
     const timer = setTimeout(async () => {
       if (!modifie) return;
+      const envoyee = version.current;
       const { error } = await supabase
         .from('diagnostics')
         .update({ diagnostic_json: d })
         .eq('id', id);
-      if (error) setEtat('erreur');
-      else setEtat('sauvegarde');
+      if (error) return setEtat('erreur');
+      // Une modification faite pendant l'enregistrement reste « à enregistrer »
+      if (envoyee !== version.current) return;
+      setEtat('sauvegarde');
       setModifie(false);
     }, 2000);
     return () => clearTimeout(timer);
@@ -138,9 +195,26 @@ export default function RelecturePage() {
 
   const changer = useCallback((transformation: (actuel: DiagnosticIA) => DiagnosticIA) => {
     setD((actuel) => (actuel ? recalculer(transformation(actuel)) : actuel));
+    version.current += 1;
     setModifie(true);
     setEtat('aucun');
   }, []);
+
+  const maj = (cle: Liste, i: number, patch: object) =>
+    changer((a) => ({ ...a, [cle]: ((a[cle] ?? []) as object[]).map((x, j) => (j === i ? { ...x, ...patch } : x)) }) as DiagnosticIA);
+  const retirer = (cle: Liste, i: number) =>
+    changer((a) => ({ ...a, [cle]: ((a[cle] ?? []) as object[]).filter((_, j) => j !== i) }) as DiagnosticIA);
+  // Un outil qui sert plusieurs fois n'a son prix que sur une seule fiche : la retirer ferait disparaître le coût
+  const prixPartage = (r: Recommandation) =>
+    r.cout_mensuel_eur > 0 && d.recommandations.some((x) => x !== r && x.nom_outil.trim() === r.nom_outil.trim() && !(x.cout_mensuel_eur > 0))
+      ? ` Attention : le prix de ${r.nom_outil} est noté seulement ici. Recopiez-le sur l’autre fiche ${r.nom_outil} si vous la gardez.`
+      : '';
+  const majBenchmark = (patch: Partial<BenchmarkSecteur>) =>
+    changer((a) => (a.benchmark_secteur ? { ...a, benchmark_secteur: { ...a.benchmark_secteur, ...patch } } : a));
+  const majIndicateur = (i: number, patch: Partial<BenchmarkSecteur['indicateurs'][number]>) =>
+    changer((a) => (a.benchmark_secteur
+      ? { ...a, benchmark_secteur: { ...a.benchmark_secteur, indicateurs: a.benchmark_secteur.indicateurs.map((x, j) => (j === i ? { ...x, ...patch } : x)) } }
+      : a));
 
   if (chargement) {
     return (
@@ -226,69 +300,123 @@ export default function RelecturePage() {
             ))}
           </div>
 
-          <details open>
-            <summary className="cursor-pointer font-semibold text-gray-200">Points de friction ({d.points_friction.length})</summary>
-            <div className="mt-3 space-y-4">
-              {d.points_friction.map((p, i) => (
-                <div key={p.id ?? i} className="rounded-lg border border-gray-700 p-3 space-y-2">
-                  <Champ label="Titre" valeur={p.titre}
-                    onChange={(v) => changer((a) => ({ ...a, points_friction: a.points_friction.map((x, j) => (j === i ? { ...x, titre: v } : x)) }))} />
-                  <Champ label="Description" valeur={p.description} lignes={2}
-                    onChange={(v) => changer((a) => ({ ...a, points_friction: a.points_friction.map((x, j) => (j === i ? { ...x, description: v } : x)) }))} />
-                  <Nombre label="Heures perdues / semaine" valeur={p.impact_heures_semaine}
-                    onChange={(v) => changer((a) => ({ ...a, points_friction: a.points_friction.map((x, j) => (j === i ? { ...x, impact_heures_semaine: v } : x)) }))} />
+          <Bloc titre={`Points de friction (${d.points_friction.length})`} ouvert>
+            {d.points_friction.map((p, i) => (
+              <Fiche key={p.id ?? i} nom={p.titre} onRetirer={() => retirer('points_friction', i)}>
+                <Champ label="Titre" valeur={p.titre} onChange={(v) => maj('points_friction', i, { titre: v })} />
+                <Champ label="Description" valeur={p.description} lignes={4} onChange={(v) => maj('points_friction', i, { description: v })} />
+                <div className="grid gap-2 md:grid-cols-2">
+                  <Nombre label="Heures perdues / semaine" valeur={p.impact_heures_semaine} onChange={(v) => maj('points_friction', i, { impact_heures_semaine: v })} />
+                  <Choix label="Urgence" valeur={p.urgence} options={NIVEAUX} onChange={(v) => maj('points_friction', i, { urgence: v })} />
                 </div>
-              ))}
-            </div>
-          </details>
+              </Fiche>
+            ))}
+          </Bloc>
 
-          <details open>
-            <summary className="cursor-pointer font-semibold text-gray-200">Solutions recommandées ({d.recommandations.length})</summary>
-            <div className="mt-3 space-y-4">
-              {d.recommandations.map((r, i) => {
-                const maj = (patch: Partial<Recommandation>) =>
-                  changer((a) => ({ ...a, recommandations: a.recommandations.map((x, j) => (j === i ? { ...x, ...patch } : x)) }));
-                return (
-                  <div key={r.id ?? i} className="rounded-lg border border-gray-700 p-3 space-y-2">
-                    <div className="grid gap-2 md:grid-cols-2">
-                      <Champ label="Outil" valeur={r.nom_outil} onChange={(v) => maj({ nom_outil: v })} />
-                      <label className="block text-xs text-gray-400">Case de la matrice
-                        <select value={r.quadrant} onChange={(e) => maj({ quadrant: e.target.value as Recommandation['quadrant'] })}
-                          className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white">
-                          {QUADRANTS.map((q) => <option key={q.valeur} value={q.valeur}>{q.libelle}</option>)}
-                        </select>
-                      </label>
-                    </div>
-                    {r.lien_a_verifier && (
-                      <p className="rounded-lg border border-amber-600 bg-amber-950/40 p-2 text-xs text-amber-200">
-                        ⚠️ Le site proposé par l’IA pour cet outil ne répondait pas : le lien a été retiré du rapport.
-                        Vérifiez que l’outil existe bien sous ce nom, puis indiquez son adresse ci-dessous (ou remplacez l’outil).
-                      </p>
-                    )}
-                    <Champ label="Site de l’outil (https://…)" valeur={r.lien_site}
-                      onChange={(v) => maj({ lien_site: v.trim(), lien_a_verifier: v.trim() ? false : r.lien_a_verifier })} />
-                    <Champ label="Bénéfice concret" valeur={r.benefice_concret} lignes={2} onChange={(v) => maj({ benefice_concret: v })} />
-                    <div className="grid gap-2 md:grid-cols-3">
-                      <Nombre label="Coût mensuel (€)" valeur={r.cout_mensuel_eur} onChange={(v) => maj({ cout_mensuel_eur: v })} />
-                      <Nombre label="Mise en place (€)" valeur={r.cout_mise_en_place_eur} onChange={(v) => maj({ cout_mise_en_place_eur: v })} />
-                      <Nombre label="Heures gagnées / semaine" valeur={r.heures_economisees_semaine} onChange={(v) => maj({ heures_economisees_semaine: v })} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </details>
+          <Bloc titre={`Solutions recommandées (${d.recommandations.length})`} ouvert>
+            {d.recommandations.map((r, i) => (
+              <Fiche key={r.id ?? i} nom={r.nom_outil} attention={prixPartage(r)} onRetirer={() => retirer('recommandations', i)}>
+                <div className="grid gap-2 md:grid-cols-2">
+                  <Champ label="Outil" valeur={r.nom_outil} onChange={(v) => maj('recommandations', i, { nom_outil: v })} />
+                  <Choix label="Case de la matrice" valeur={r.quadrant} options={QUADRANTS} onChange={(v) => maj('recommandations', i, { quadrant: v })} />
+                </div>
+                {r.lien_a_verifier && (
+                  <p className="rounded-lg border border-amber-600 bg-amber-950/40 p-2 text-xs text-amber-200">
+                    ⚠️ Le site proposé par l’IA pour cet outil ne répondait pas : le lien a été retiré du rapport.
+                    Vérifiez que l’outil existe bien sous ce nom, puis indiquez son adresse ci-dessous (ou remplacez l’outil).
+                  </p>
+                )}
+                <Champ label="Site de l’outil (https://…)" valeur={r.lien_site}
+                  onChange={(v) => maj('recommandations', i, { lien_site: v.trim(), lien_a_verifier: v.trim() ? false : r.lien_a_verifier })} />
+                <Champ label="Description de la solution" valeur={r.fonction} lignes={3} onChange={(v) => maj('recommandations', i, { fonction: v })} />
+                <Champ label="Bénéfice concret" valeur={r.benefice_concret} lignes={3} onChange={(v) => maj('recommandations', i, { benefice_concret: v })} />
+                <div className="grid gap-2 md:grid-cols-2">
+                  <Nombre label="Coût mensuel (€)" valeur={r.cout_mensuel_eur} onChange={(v) => maj('recommandations', i, { cout_mensuel_eur: v })} />
+                  <Nombre label="Mise en place (€)" valeur={r.cout_mise_en_place_eur} onChange={(v) => maj('recommandations', i, { cout_mise_en_place_eur: v })} />
+                  <Nombre label="Heures gagnées / semaine" valeur={r.heures_economisees_semaine} onChange={(v) => maj('recommandations', i, { heures_economisees_semaine: v })} />
+                  <Choix label="Complexité" valeur={r.complexite} options={NIVEAUX} onChange={(v) => maj('recommandations', i, { complexite: v })} />
+                </div>
+                <Champ label="Remarque RGPD (vide = pas affichée)" valeur={r.alerte_rgpd ?? ''} lignes={2}
+                  onChange={(v) => maj('recommandations', i, { alerte_rgpd: v || null })} />
+              </Fiche>
+            ))}
+          </Bloc>
 
           {d.plan_4_jours.length > 0 && (
-            <details>
-              <summary className="cursor-pointer font-semibold text-gray-200">Plan d’action sur 4 jours</summary>
-              <div className="mt-3 space-y-2">
-                {d.plan_4_jours.map((etape, i) => (
-                  <Champ key={i} label={`Jour ${etape.jour}`} valeur={etape.action} lignes={2}
-                    onChange={(v) => changer((a) => ({ ...a, plan_4_jours: a.plan_4_jours.map((x, j) => (j === i ? { ...x, action: v } : x)) }))} />
-                ))}
-              </div>
-            </details>
+            <Bloc titre={`Plan d’action sur 4 jours (${d.plan_4_jours.length})`}>
+              {d.plan_4_jours.map((etape, i) => (
+                <Fiche key={i} nom={`Jour ${etape.jour}`} onRetirer={() => retirer('plan_4_jours', i)}>
+                  <Champ label={`Jour ${etape.jour} : action`} valeur={etape.action} lignes={3} onChange={(v) => maj('plan_4_jours', i, { action: v })} />
+                  <Champ label="Résultat attendu (🎯)" valeur={etape.critere_succes} lignes={2} onChange={(v) => maj('plan_4_jours', i, { critere_succes: v })} />
+                  <div className="grid gap-2 md:grid-cols-3">
+                    <Champ label="Outil utilisé" valeur={etape.outil_requis} onChange={(v) => maj('plan_4_jours', i, { outil_requis: v })} />
+                    <Nombre label="Durée (minutes)" valeur={etape.temps_estime_minutes} onChange={(v) => maj('plan_4_jours', i, { temps_estime_minutes: v })} />
+                    <Champ label="Qui s’en occupe" valeur={etape.responsable} onChange={(v) => maj('plan_4_jours', i, { responsable: v })} />
+                  </div>
+                </Fiche>
+              ))}
+            </Bloc>
+          )}
+
+          {d.opportunites.length > 0 && (
+            <Bloc titre={`Pour aller plus loin (${d.opportunites.length})`}>
+              {d.opportunites.map((o, i) => (
+                <Fiche key={i} nom={o.titre} onRetirer={() => retirer('opportunites', i)}>
+                  <Champ label="Titre" valeur={o.titre} onChange={(v) => maj('opportunites', i, { titre: v })} />
+                  <Champ label="Description" valeur={o.description} lignes={4} onChange={(v) => maj('opportunites', i, { description: v })} />
+                  <Champ label="Délai" valeur={o.delai_mise_en_oeuvre} onChange={(v) => maj('opportunites', i, { delai_mise_en_oeuvre: v })} />
+                  <ChampListe label="Prérequis (un par ligne)" valeur={o.prerequis} onChange={(v) => maj('opportunites', i, { prerequis: v })} />
+                </Fiche>
+              ))}
+            </Bloc>
+          )}
+
+          {d.alertes_rgpd.length > 0 && (
+            <Bloc titre={`Points de vigilance RGPD (${d.alertes_rgpd.length})`}>
+              {d.alertes_rgpd.map((r, i) => (
+                <Fiche key={i} nom={r.nom_outil} onRetirer={() => retirer('alertes_rgpd', i)}>
+                  <Champ label="Outil" valeur={r.nom_outil} onChange={(v) => maj('alertes_rgpd', i, { nom_outil: v })} />
+                  <Champ label="Vigilance" valeur={r.vigilance_requise} lignes={3} onChange={(v) => maj('alertes_rgpd', i, { vigilance_requise: v })} />
+                  <ChampListe label="Mesures conseillées (une par ligne)" valeur={r.mesures_recommandees} onChange={(v) => maj('alertes_rgpd', i, { mesures_recommandees: v })} />
+                </Fiche>
+              ))}
+            </Bloc>
+          )}
+
+          {d.template === 'premium' && d.benchmark_secteur && (
+            <Bloc titre="Premium : comparaison avec le secteur">
+              <Champ label="Résumé" valeur={d.benchmark_secteur.resume} lignes={3} onChange={(v) => majBenchmark({ resume: v })} />
+              {d.benchmark_secteur.indicateurs.map((x, i) => (
+                <Fiche key={i} nom={x.indicateur} onRetirer={() => majBenchmark({ indicateurs: d.benchmark_secteur!.indicateurs.filter((_, j) => j !== i) })}>
+                  <Champ label="Indicateur" valeur={x.indicateur} onChange={(v) => majIndicateur(i, { indicateur: v })} />
+                  <div className="grid gap-2 md:grid-cols-2">
+                    <Champ label="L’entreprise" valeur={x.entreprise} onChange={(v) => majIndicateur(i, { entreprise: v })} />
+                    <Champ label="Repère du secteur" valeur={x.reference_secteur} onChange={(v) => majIndicateur(i, { reference_secteur: v })} />
+                  </div>
+                  <Choix label="Position" valeur={x.positionnement} options={POSITIONS} onChange={(v) => majIndicateur(i, { positionnement: v })} />
+                  <Champ label="Commentaire" valeur={x.commentaire} lignes={2} onChange={(v) => majIndicateur(i, { commentaire: v })} />
+                </Fiche>
+              ))}
+              <ChampListe label="Bonnes pratiques du secteur (une par ligne)" valeur={d.benchmark_secteur.bonnes_pratiques} onChange={(v) => majBenchmark({ bonnes_pratiques: v })} />
+            </Bloc>
+          )}
+
+          {d.template === 'premium' && (d.suivi_3_mois?.length ?? 0) > 0 && (
+            <Bloc titre="Premium : suivi sur 3 mois">
+              {d.suivi_3_mois!.map((m, i) => (
+                <Fiche key={i} nom={`Mois ${m.mois}`} onRetirer={() => retirer('suivi_3_mois', i)}>
+                  <Champ label={`Mois ${m.mois} : objectif`} valeur={m.objectif} lignes={2} onChange={(v) => maj('suivi_3_mois', i, { objectif: v })} />
+                  <ChampListe label="Actions (une par ligne)" valeur={m.actions} onChange={(v) => maj('suivi_3_mois', i, { actions: v })} />
+                  {m.indicateurs.map((x, k) => (
+                    <div key={k} className="grid gap-2 md:grid-cols-2">
+                      <Champ label="Indicateur (vide = pas affiché)" valeur={x.nom} onChange={(v) => maj('suivi_3_mois', i, { indicateurs: m.indicateurs.map((y, j) => (j === k ? { ...y, nom: v } : y)) })} />
+                      <Champ label="Cible" valeur={x.cible} onChange={(v) => maj('suivi_3_mois', i, { indicateurs: m.indicateurs.map((y, j) => (j === k ? { ...y, cible: v } : y)) })} />
+                    </div>
+                  ))}
+                  <Champ label="Point de suivi" valeur={m.point_de_suivi} lignes={2} onChange={(v) => maj('suivi_3_mois', i, { point_de_suivi: v })} />
+                </Fiche>
+              ))}
+            </Bloc>
           )}
         </section>
 
