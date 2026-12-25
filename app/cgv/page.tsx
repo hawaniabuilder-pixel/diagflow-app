@@ -7,6 +7,8 @@ import PageLegale, { Info, Section } from '../components/PageLegale'
 import {
   ANALYSES_IA_INCLUSES,
   ANALYSES_OFFERTES_ESSAI,
+  JOURS_CORRECTIONS,
+  TARIF_HORAIRE,
   ENTREPRISE,
   JOURS_ESSAI,
   PLACES_OFFRE_EQUIPE,
@@ -134,7 +136,32 @@ export default function CgvPage() {
         </p>
       </Section>
 
-      <Section titre="11. Modifications et droit applicable">
+      <div id="accompagnements" />
+      <Section titre="11. Audits et accompagnements : modifications et ajouts">
+        <p>
+          Cet article concerne les prestations réalisées par l’éditeur (Audits Flash, Coaching, Kickoff, Transformation totale), réservées aux professionnels.
+          Chaque prestation comprend uniquement ce qui est décrit dans l’offre au jour de la commande.
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong>Compris :</strong> une série de corrections du document livré, demandée en une seule fois et par écrit dans
+            les {JOURS_CORRECTIONS} jours qui suivent la livraison. Pour le Coaching mensuel, les ajustements se font pendant la session du mois.
+          </li>
+          <li><strong>Erreurs de l’éditeur :</strong> elles sont toujours corrigées gratuitement.</li>
+          <li>
+            <strong>En plus :</strong> toute autre modification et tout ajout sont facturés {TARIF_HORAIRE} € HT de l’heure, par demi-heure commencée.
+          </li>
+          <li>
+            <strong>Accord préalable :</strong> l’éditeur envoie d’abord une estimation écrite (travail, temps, prix). Le travail commence seulement
+            après l’accord écrit du client. Si l’estimation doit être dépassée, un nouvel accord est demandé.
+          </li>
+          <li>
+            <strong>Fin de la prestation :</strong> une prestation à prix unique se termine quand tout ce qui est prévu dans l’offre a été livré. Elle ne se renouvelle pas toute seule.
+          </li>
+        </ul>
+      </Section>
+
+      <Section titre="12. Évolution des conditions et droit applicable">
         <p>
           Ces conditions peuvent évoluer : le consultant est prévenu avant toute modification importante. Elles sont soumises au droit français.
           En cas de litige, et après une tentative de solution amiable, le tribunal compétent est celui de <Info valeur={ENTREPRISE.villeTribunal} />.

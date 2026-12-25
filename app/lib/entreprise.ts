@@ -51,6 +51,10 @@ export const TARIF_SOLO_ANNUEL: number | null = null // ex. 290 (2 mois offerts)
 export const ANALYSES_IA_INCLUSES = 30 // par mois, offres Solo et Équipe (doit correspondre au fichier SQL 13)
 export const ANALYSES_OFFERTES_ESSAI = 3 // essai gratuit, au total (doit correspondre au fichier SQL 13)
 
+// Audits et accompagnements : ce qui dépasse l'offre est facturé à l'heure, après accord écrit du client
+export const TARIF_HORAIRE = 60 // € HT de l'heure, compté par demi-heure
+export const JOURS_CORRECTIONS = 14 // délai pour demander la série de corrections comprise
+
 // Offre ÉQUIPE (déjà utilisée par la page Équipe)
 export const PRIX_OFFRE_EQUIPE = 99 // € HT par mois
 export const PLACES_OFFRE_EQUIPE = 5

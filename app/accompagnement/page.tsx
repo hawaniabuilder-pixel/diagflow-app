@@ -1,4 +1,6 @@
 'use client';
+import { JOURS_CORRECTIONS, TARIF_HORAIRE } from '../lib/entreprise'
+
 // Règle de cette page : aucune fausse rareté, aucun prix barré jamais pratiqué, aucun « le plus choisi » sans clients.
 
 export default function AccompagnementPage() {
@@ -154,6 +156,27 @@ export default function AccompagnementPage() {
             Chaque audit est relu personnellement par le fondateur avant de vous être envoyé.
           </p>
         </section>
+        {/* CE QUI EST COMPRIS, CE QUI EST EN PLUS */}
+        <section className="mt-16 rounded-2xl border border-ocean-lighter bg-ocean-light/50 p-8">
+          <h3 className="text-xl font-bold text-white mb-2">Modifications : pas de mauvaise surprise</h3>
+          <p className="text-text-secondary mb-6 max-w-2xl">La même règle pour tous nos audits et accompagnements.</p>
+          <div className="grid md:grid-cols-3 gap-6 text-sm text-text-secondary">
+            <div>
+              <h4 className="font-bold text-base text-emerald mb-2">Compris</h4>
+              <p>Une série de corrections, demandée en une fois dans les {JOURS_CORRECTIONS} jours après la livraison. Pour le Coaching, les ajustements se font pendant la session du mois. Nos erreurs sont toujours corrigées gratuitement.</p>
+            </div>
+            <div>
+              <h4 className="font-bold text-base text-electric mb-2">En plus</h4>
+              <p>Les autres modifications et les ajouts sont facturés {TARIF_HORAIRE} € HT de l’heure, comptés par demi-heure commencée.</p>
+            </div>
+            <div>
+              <h4 className="font-bold text-base text-white mb-2">Votre accord d’abord</h4>
+              <p>Vous recevez une estimation écrite du temps et du prix. Sans votre accord écrit, rien n’est commencé et rien n’est facturé.</p>
+            </div>
+          </div>
+          <p className="mt-6 text-xs text-text-muted">Détails dans nos <a href="/cgv#accompagnements" className="underline hover:text-white">conditions générales</a>.</p>
+        </section>
+
         {/* QUESTION AVANT DE COMMENCER & APPEL À L'ACTION FINAL */}
         <footer className="mt-16 rounded-2xl border border-emerald/20 bg-emerald/5 p-8 text-center backdrop-blur-md">
           <h3 className="text-xl font-bold text-emerald mb-2">Une question avant de commencer ?</h3>
