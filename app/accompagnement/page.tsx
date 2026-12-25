@@ -1,6 +1,5 @@
 'use client';
-const PRICE_ID_ESSENTIEL = 'https://buy.stripe.com/14A7sM1nkdx60DC7Pa1wY04'; 
-const PRICE_ID_PREMIUM = 'https://buy.stripe.com/3cIeVe0jg3Wwdqob1m1wY03'; 
+// Règle de cette page : aucune fausse rareté, aucun prix barré jamais pratiqué, aucun « le plus choisi » sans clients.
 
 export default function AccompagnementPage() {
   const LINK_COACHING = 'https://buy.stripe.com/8x2bJ2giefFe5XWb1m1wY07'; 
@@ -14,26 +13,21 @@ export default function AccompagnementPage() {
         
         {/* EN-TÊTE IMPACTANT */}
         <header className="text-center space-y-4 pt-8">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight">
-            Votre diagnostic chiffre votre potentiel.<br/>
-            <span className="bg-gradient-to-r from-electric to-emerald bg-clip-text text-transparent italic">L'accompagnement le transforme en résultats.</span>
+          <h1 className="text-3xl md:text-5xl font-black tracking-tight">
+            Votre diagnostic montre quoi améliorer.<br/>
+            <span className="bg-gradient-to-r from-electric to-emerald bg-clip-text text-transparent italic">L'accompagnement vous aide à le faire.</span>
           </h1>
           
           <p className="text-lg text-text-secondary max-w-3xl mx-auto">
-            Consultant indépendant : 150-300 €/h · Agence : 2 500-6 000 € . Vizion : dès 79 €/mo
+            Vous avancez à votre rythme, avec un interlocuteur unique : le fondateur de Vizion Scan. À partir de 79 € HT par mois.
           </p>
         </header>
 
         {/* GRILLE DES OFFRES PREMIUM */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           
-          {/* CARTE 1 : COACHING MENSUEL (LE PLUS CHOISI) */}
+          {/* CARTE 1 : COACHING MENSUEL */}
           <article className="relative rounded-2xl border border-emerald/30 bg-ocean-light p-8 shadow-card-dark hover:border-emerald transition-all duration-300 group overflow-hidden">
-            {/* Badge Vedette */}
-            <div className="absolute top-0 right-0 m-4 px-3 py-1 rounded-full bg-emerald/20 border border-emerald/40 text-xs font-bold uppercase tracking-wider text-emerald backdrop-blur-sm">
-              ★ Le plus choisi
-            </div>
-            
             <h2 className="text-2xl font-bold mb-2 text-white">Coaching mensuel</h2>
             <div className="flex items-baseline gap-2 mb-4">
               <span className="text-4xl font-black text-electric">79 €</span>
@@ -49,9 +43,9 @@ export default function AccompagnementPage() {
 
             <a href={LINK_COACHING} target="_blank" rel="noopener noreferrer" 
                className="block w-full text-center rounded-xl bg-coral hover:bg-coral-hover text-white font-bold py-4 shadow-glow-coral transition-all active:scale-[0.98]">
-              Réserver ma place Coaching →
+              Choisir le Coaching →
             </a>
-            <p className="mt-3 text-xs text-center text-text-muted">🎁 Fondateurs : 1er mois à 49 € · 10 places seulement</p>
+            <p className="mt-3 text-xs text-center text-text-muted">Abonnement mensuel de 79 € HT</p>
           </article>
 
           {/* CARTE 2 : KICKOFF 90 JOURS (PONCTUEL) */}
@@ -73,7 +67,7 @@ export default function AccompagnementPage() {
                className="block w-full text-center rounded-xl border-2 border-electric/50 bg-transparent hover:bg-electric/10 text-electric font-bold py-4 transition-all active:scale-[0.98]">
               Choisir Kickoff
             </a>
-             <p className="mt-3 text-xs text-center text-text-muted">Offert si upgrade Transformation sous 30 j</p>
+             <p className="mt-3 text-xs text-center text-text-muted">Offert si vous passez à la Transformation totale sous 30 jours</p>
           </article>
 
           {/* CARTE 3 : TRANSFORMATION TOTALE (PREMIUM) */}
@@ -81,7 +75,7 @@ export default function AccompagnementPage() {
             <h2 className="text-2xl font-bold mb-2 text-white">Transformation totale</h2>
             <div className="flex items-baseline gap-2 mb-4">
               <span className="text-4xl font-black text-white">590 €</span>
-              <span className="text-sm line-through text-red-400 ml-2 opacity-60">690 €</span>
+              <span className="text-sm text-text-muted">unique</span>
             </div>
             
             <ul className="space-y-3 text-sm text-text-secondary mb-8">
@@ -93,9 +87,9 @@ export default function AccompagnementPage() {
 
             <a href={LINK_TRANSFORMATION} target="_blank" rel="noopener noreferrer" 
                className="block w-full text-center rounded-xl bg-coral hover:bg-coral-hover text-white font-bold py-4 shadow-glow-coral transition-all active:scale-[0.98]">
-              Sécuriser mes résultats →
+              Choisir la Transformation →
             </a>
-             <p className="mt-3 text-xs text-center text-text-muted">Bonus Fondateurs : Session urgence (150€) + 30j WhatsApp offerts</p>
+             <p className="mt-3 text-xs text-center text-text-muted">Comprend aussi : 1 session d’urgence et 30 jours de WhatsApp en plus</p>
           </article>
 
         </section>
@@ -104,12 +98,11 @@ export default function AccompagnementPage() {
           <div className="absolute top-0 right-0 w-32 h-32 bg-coral/10 blur-full -z-10"></div>
           
           <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-            ⚡ Besoin d'un avis expert MAINTENANT ? 
-            <span className="px-2 py-0.5 rounded-full bg-coral text-xs font-black uppercase tracking-wide">Offre Limitée</span>
+            ⚡ Besoin d’un avis rapide ?
           </h3>
           
           <p className="text-text-secondary mb-6 max-w-2xl">
-            Pas le temps de chercher un consultant ? Obtenez votre diagnostic complet en moins de 48h chrono, réalisé et relu personnellement par notre fondateur.
+            Pas le temps de chercher un consultant ? Recevez votre diagnostic sous 48 h ouvrées. L’analyse est préparée avec l’IA, puis relue personnellement par le fondateur.
           </p>
           
           <div className="grid md:grid-cols-2 gap-6">
@@ -121,7 +114,7 @@ export default function AccompagnementPage() {
               </div>
               <ul className="space-y-2 text-sm text-gray-400 mb-6">
                 <li>✓ Analyse IA approfondie</li>
-                <li>✓ Relecture humaine garantie</li>
+                <li>✓ Relecture par le fondateur</li>
                 <li>✓ Rapport PDF personnalisé</li>
                 <li>✓ Livraison sous 48h ouvrées</li>
               </ul>
@@ -143,24 +136,22 @@ export default function AccompagnementPage() {
               </div>
               <ul className="space-y-2 text-sm text-gray-300 mb-6">
                 <li>✓ Tout le Pack Essentiel inclus</li>
-                <li>✓ Benchmark sectoriel exclusif</li>
+                <li>✓ Repères de votre secteur (indicatifs)</li>
                 <li>✓ Plan d'action priorisé sur 90 jours</li>
                 <li>✓ Appel de restitution 30 min avec le fondateur</li>
               </ul>
           <a 
-  href="https://buy.stripe.com/3cIeVe0jg3Wwdqob1m1wY03" 
-  target="_blank" 
-  rel="noopener noreferrer"
+  href="/contact"
   className="w-full block text-center py-3 rounded-lg bg-coral hover:bg-coral-hover text-white font-bold shadow-md transition-all active:scale-[0.98]"
 >
-  Sécuriser ma place Premium 🔥
+  Demander le Pack Stratégique+ →
 </a>
                    
             </div>
           </div>
           
           <p className="mt-4 text-xs text-center text-muted italic">
-            *Seulement 5 slots disponibles par semaine pour garantir la qualité de relecture humaine.
+            Chaque audit est relu personnellement par le fondateur avant de vous être envoyé.
           </p>
         </section>
         {/* QUESTION AVANT DE COMMENCER & APPEL À L'ACTION FINAL */}

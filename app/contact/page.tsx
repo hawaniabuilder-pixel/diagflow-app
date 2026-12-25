@@ -15,7 +15,7 @@ export default function ContactPage() {
         {/* Description */}
         <p className="text-gray-400 text-lg leading-relaxed">
           Une question ? Un devis rapide ?<br/>
-          Réponse garantie sous 24h ouvrées.
+          Le fondateur vous répond personnellement.
         </p>
 
         {/* BLOC EMAIL SIMPLE ET EFFICACE */}

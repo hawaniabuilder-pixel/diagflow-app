@@ -728,7 +728,6 @@ export default function SettingsPage() {
                     : 'Les analyses offertes ne se renouvellent pas. '}
                   Une analyse qui échoue n’est pas comptée, et le 🧪 Mode Démo est illimité.
                 </p>
-                <div className="mt-4 rounded-xl border border-emerald-700 bg-emerald-900/20 px-4 py-3 text-sm"> <strong>OFFRE FONDATEURS (jusqu'au 11/11) :</strong> Solo à <strong>19 € HT/mois À VIE</strong> (au lieu de 29 €) pour les 30 premiers + accompagnements −100 € et bonus. <a href="/accompagnement" className="font-bold text-emerald-300 underline">Réserver ma place Fondateur →</a></div>
               </>
             ) : (
               <p className="mt-2 text-sm text-amber-200">

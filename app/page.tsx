@@ -122,7 +122,7 @@ export default function Home() {
         <p className="text-sm font-medium text-orange-200 flex items-center justify-center gap-2 flex-wrap">
           <span>🚀 Nouveauté :</span> 
           <a href="/accompagnement" className="underline decoration-dotted underline-offset-4 hover:text-white transition-colors font-bold whitespace-nowrap">
-            Audit Flash Direct pour Dirigeants PME (48h) →
+            Audit Flash pour dirigeants de PME (48 h ouvrées) →
           </a>
         </p>
       </div>
@@ -342,20 +342,18 @@ export default function Home() {
           Vous êtes dirigeant de PME ? Pas de temps à perdre ?
         </p>
         <h3 className="text-2xl font-bold text-white mb-6">
-          Obtenez votre diagnostic stratégique en 48h chrono.
+          Recevez votre diagnostic sous 48 h ouvrées.
         </h3>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <a 
-            href="https://buy.stripe.com/14A7sM1nkdx60DC7Pa1wY04" 
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/accompagnement"
             className="px-6 py-3 rounded-lg bg-coral/10 border border-coral/50 text-coral font-bold hover:bg-coral hover:text-white transition-all shadow-lg inline-block"
           >
             Voir les Audits Flash (149€ / 299€) →
           </a>
         </div>
         <p className="text-xs text-gray-500 mt-4 italic">
-          Réalisé et relu personnellement par notre fondateur. Slots limités.
+          Préparé avec l’IA, puis relu personnellement par le fondateur.
         </p>
       </div>
       </main>

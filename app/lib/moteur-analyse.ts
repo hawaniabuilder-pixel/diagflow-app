@@ -413,8 +413,7 @@ export async function analyserTranscription(params: {
 
   // 10. Délai de remboursement (en mois)
   const delaiRemboursement = Math.max(1, Math.ceil(coutOutilsMensuel / Math.max(1, gainMensuel)));
-  const moySectorielle = 12;
-  const benchmark = `Dans le secteur ${secteur}, une PME de ${effectif} salariés perd en moyenne ${moySectorielle} h/semaine en tâches non structurées. Ce diagnostic en révèle ${heuresPerdues} h, soit une exposition ${heuresPerdues > moySectorielle ? 'supérieure' : 'inférieure'} à la moyenne sectorielle.`;
+  const benchmark = `Ce diagnostic estime à ${heuresPerdues} h par semaine le temps passé en tâches non structurées. C’est une estimation tirée de l’entretien, à confirmer avec le dirigeant.`;
 
   // 11. Dimensions avec libellés (pour l'affichage du rapport)
   const libelle = (s: number) => (s >= 81 ? 'Optimisé' : s >= 61 ? 'Mature' : s >= 41 ? 'En construction' : 'Critique');
