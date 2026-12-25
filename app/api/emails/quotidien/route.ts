@@ -8,6 +8,7 @@
 // Pour tester sur votre ordinateur (PowerShell), remplacez VOTRE_SECRET :
 //    curl.exe -H "Authorization: Bearer VOTRE_SECRET" http://localhost:3000/api/emails/quotidien
 import { adresseSite, emailFinEssai, emailsNonConfigures, envoyerEmail } from '../../../lib/emails-serveur'
+import { supabase as supabasePublic } from '../../../lib/supabase'
 import { getSupabaseServeur } from '../../../lib/supabase-serveur'
 
 export const runtime = 'nodejs'
@@ -37,8 +38,8 @@ function memeTexte(a: string, b: string) {
 // renvoyée) est faite à chaque appel quotidien, AVANT tout contrôle, pour que la tâche du matin
 // maintienne la base éveillée même si les e-mails ou CRON_SECRET ne sont pas configurés.
 async function garderBaseActive() {
-  const supabase = getSupabaseServeur()
-  if (!supabase) return
+  // Sans la clé secrète (absente en ligne), on lit avec la clé publique : la base est quand même sollicitée.
+  const supabase = getSupabaseServeur() ?? supabasePublic
   const { error } = await supabase.from('diagnostics').select('id', { count: 'exact', head: true })
   if (error) console.error('[emails/quotidien] Base injoignable :', error.message)
 }
