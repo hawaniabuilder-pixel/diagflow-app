@@ -41,7 +41,7 @@ C. RECOMMANDATIONS
 - Ne cite QUE des outils dont tu es certain de l'existence et du nom exact : des éditeurs connus et établis. N'invente jamais un nom en combinant des mots. En cas de doute, décris le type de solution dans "nom_outil" (ex. « Permanence téléphonique externalisée ») et laisse "lien_site" vide. Dans ce cas, ne cite AUCUNE société en exemple, ni dans le nom, ni dans les textes. Les liens sont vérifiés automatiquement : un lien inexistant sera retiré.
 - Priorise les outils conformes RGPD (hébergement UE, contrat de sous-traitance disponible). Si un outil traite des données personnelles, remplis "alerte_rgpd".
 - "benefice_concret" : un résultat mesurable pour le dirigeant (ex. « Factures envoyées le jour même, relances automatiques à 30 jours »).
-- JAMAIS DE PROMESSE ABSOLUE, y compris dans l'accroche et les bénéfices : pas de « zéro appel perdu », « plus jamais », « plus aucune erreur », « garanti », « 100 % ». Écris « moins d'appels perdus », « vous limitez les erreurs », « vous pouvez gagner ».
+- JAMAIS DE PROMESSE ABSOLUE, y compris dans l'accroche, les actions prioritaires et les bénéfices : pas de « ne plus manquer d'appels », « zéro appel perdu », « plus jamais », « plus aucune erreur », « garanti », « 100 % ». Écris « moins d'appels perdus », « vous limitez les erreurs », « vous pouvez gagner ».
 - Ne présente une fonction précise d'un outil (relance automatique, délai, hébergement en France…) comme certaine que si tu en es sûr ; sinon ajoute « à vérifier auprès de l'éditeur ».
 - Un même outil peut régler plusieurs points : indique son coût une seule fois (0 € ensuite), et précise dans "fonction" à quoi il sert pour CE point.
 - "quadrant" : quick_win (effort faible, impact élevé), projet_strategique (effort élevé, impact élevé), optimisation_simple (effort faible, impact modéré), a_eviter (effort élevé, impact faible).
@@ -260,7 +260,7 @@ const ALERTES_RGPD = {
     properties: {
       nom_outil: texte,
       type_donnees: listeTextes,
-      vigilance_requise: texte,
+      vigilance_requise: { type: 'string', description: 'Le risque expliqué en 1 phrase simple (jamais un seul mot comme « élevée »).' },
       mesures_recommandees: listeTextes,
     },
   },

@@ -23,8 +23,17 @@ export function retirerStatistiquesInventees(texte: string, entretien: string): 
 export const retirerExemplesDeSocietes = (nom: string) =>
   nom.replace(/\s*\((?:ex\b|exemples?\b|par ex|type\b|comme\b)[^)]*\)/gi, '').trim() || nom
 
+// Promesses absolues les plus fréquentes sur les appels → formulation honnête
+export function adoucirPromesses(texte: string): string {
+  const casse = (modele: string, t: string) => (/^[A-ZÀ-Ý]/.test(modele) ? t[0].toUpperCase() + t.slice(1) : t)
+  return texte
+    .replace(/(?:z[ée]ro|plus aucun) appels? (perdu|manqu[ée]|rat[ée])s?/gi, (m, p: string) => casse(m, `moins d’appels ${p}s`))
+    .replace(/ne (?:plus|jamais|plus jamais) (manquer|perdre|rater) (?:d['’]|un seul |aucun )appels?/gi, (m, v: string) => casse(m, `${v} moins d’appels`))
+    .replace(/ne (?:plus|jamais|plus jamais) perdre (?:de |un seul |aucun |un )clients?/gi, (m) => casse(m, 'perdre moins de clients'))
+}
+
 export function fiabiliser(d: DiagnosticIA, entretien: string): DiagnosticIA {
-  const net = (t: string) => retirerStatistiquesInventees(t, entretien)
+  const net = (t: string) => adoucirPromesses(retirerStatistiquesInventees(t, entretien))
   return {
     ...d,
     synthese: {
@@ -32,10 +41,12 @@ export function fiabiliser(d: DiagnosticIA, entretien: string): DiagnosticIA {
       situation: net(d.synthese.situation),
       probleme_principal: net(d.synthese.probleme_principal),
       accroche: net(d.synthese.accroche),
+      actions_prioritaires: d.synthese.actions_prioritaires.map(net),
     },
     points_friction: d.points_friction.map((f) => ({
       ...f,
-      description: net(f.description),
+      // Pas d'adoucissement ici : la description cite les mots exacts du dirigeant
+      description: retirerStatistiquesInventees(f.description, entretien),
       // Des appels manqués comptent toujours dans « Communication et accueil » (score de maturité)
       categorie: contientMotTelephone(f.titre) ? 'communication' : f.categorie,
     })),

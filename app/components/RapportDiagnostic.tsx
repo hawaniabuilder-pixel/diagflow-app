@@ -14,6 +14,14 @@ import ScoreMaturite from './ScoreMaturite'
 const euros = (n: number) =>
   new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
 
+// Les prix viennent de la mémoire de l'IA : on le dit à côté de chaque prix
+const prixMensuel = (n: number) => (n > 0 ? `environ ${euros(n)}/mois HT (prix à vérifier)` : '0 €/mois')
+
+// L'IA répond parfois un simple niveau (« élevée ») au lieu d'une phrase
+const texteVigilance = (v: string) => (/^(faible|moyenne|élevée)\.?$/i.test(v.trim())
+  ? `vigilance ${v.trim().toLowerCase().replace('.', '')}, car ce service traite des données personnelles.`
+  : v)
+
 // Sécurité : n'accepte que les liens http(s). Un lien "javascript:..." venant de l'IA serait dangereux.
 function lienSur(url: string) {
   return /^https?:\/\//i.test(url) ? url : undefined
@@ -231,7 +239,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
                         : <span className="font-semibold text-blue-200">{r.nom_outil}</span>}
                       <p className="mt-1 font-medium text-green-300">✔ {r.benefice_concret}</p>
                       <p className="mt-1 text-xs text-gray-400">
-                        {euros(r.cout_mensuel_eur)}/mois HT{r.cout_mise_en_place_eur > 0 && ` + ${euros(r.cout_mise_en_place_eur)} de mise en place`}
+                        {prixMensuel(r.cout_mensuel_eur)}{r.cout_mise_en_place_eur > 0 && ` + ${euros(r.cout_mise_en_place_eur)} de mise en place`}
                         {heuresGagnees(r.heures_economisees_semaine)}
                       </p>
                       {r.alerte_rgpd && <p className="mt-1 text-xs text-yellow-200">⚠ RGPD : {r.alerte_rgpd}</p>}
@@ -312,7 +320,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
                   <p className="mt-1 text-sm text-gray-300">{r.fonction}</p>
                   <p className="mt-2 text-sm font-medium text-green-300">✔ {r.benefice_concret}</p>
                   <p className="mt-2 text-xs text-gray-400">
-                    {euros(r.cout_mensuel_eur)}/mois HT
+                    {prixMensuel(r.cout_mensuel_eur)}
                     {r.cout_mise_en_place_eur > 0 && ` + ${euros(r.cout_mise_en_place_eur)} de mise en place`}
                     {heuresGagnees(r.heures_economisees_semaine)} · complexité {r.complexite}
                   </p>
@@ -331,7 +339,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
                     <span className="font-medium text-gray-100">{r.nom_outil}</span>
                     {(r.benefice_concret || r.fonction) && <span className="text-gray-300"> — {r.benefice_concret || r.fonction}</span>}
                     <span className="block text-xs text-gray-400">
-                      {euros(r.cout_mensuel_eur)}/mois HT{r.cout_mise_en_place_eur > 0 && ` + ${euros(r.cout_mise_en_place_eur)} de mise en place`} · complexité {r.complexite}
+                      {prixMensuel(r.cout_mensuel_eur)}{r.cout_mise_en_place_eur > 0 && ` + ${euros(r.cout_mise_en_place_eur)} de mise en place`} · complexité {r.complexite}
                     </span>
                   </li>
                 ))}
@@ -394,7 +402,7 @@ export default function RapportDiagnostic({ d, mode, lienRapport }: { d: Diagnos
           <ul className="mt-4 space-y-3">
             {d.alertes_rgpd.map((a, i) => (
               <li key={i} className="text-sm text-gray-300">
-                <strong className="text-yellow-200">{a.nom_outil}</strong> : {a.vigilance_requise}
+                <strong className="text-yellow-200">{a.nom_outil}</strong> : {texteVigilance(a.vigilance_requise)}
                 {a.mesures_recommandees.length > 0 && <span className="text-gray-400"> → {a.mesures_recommandees.join(' · ')}</span>}
               </li>
             ))}
