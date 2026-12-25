@@ -330,10 +330,6 @@ export default function DiagnosticPage() {
   const statutRef = useRef('brouillon');      // ne jamais repasser un diagnostic analysé en brouillon
   const ignorerSauvegardeRef = useRef(false); // pas de sauvegarde juste après le chargement
 
-  const [attenteEmail, setAttenteEmail] = useState("");
-  const [attenteRegion, setAttenteRegion] = useState("");
-  const [attenteOk, setAttenteOk] = useState(false);
-  const [attenteErreur, setAttenteErreur] = useState("");
 
   useEffect(() => {
     const on = () => setEnLigne(true);
@@ -389,27 +385,6 @@ export default function DiagnosticPage() {
     setResultat(null);
     setErreurIA('');
     window.history.replaceState(null, '', '/diagnostic');
-  }
-
-  async function rejoindreListeAttente() {
-    const email = attenteEmail.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setAttenteErreur("Entrez un email valide (ex: nom@entreprise.fr).");
-      return;
-    }
-    setAttenteErreur("");
-    const { error } = await supabase.from('liste_attente').insert({
-      email,
-      region_souhaitee: attenteRegion.trim() || 'Non précisé',
-    });
-    if (error) {
-      if (error.code === '23505') setAttenteErreur("Cet email est déjà inscrit. Merci !");
-      else setAttenteErreur("Inscription impossible pour le moment. Réessayez.");
-      return;
-    }
-    setAttenteOk(true);
-    setAttenteEmail("");
-    setAttenteRegion("");
   }
 
   async function sauvegarderSupabase() {
@@ -563,36 +538,8 @@ export default function DiagnosticPage() {
           </div>
         </header>
 
-        {/* AMÉLIORATION 1 : bandeau France entière avec compteur */}
         <div className="mb-6 rounded-lg border border-blue-800 bg-blue-950/40 p-4 text-sm text-blue-200 print:hidden">
-          🇫🇷 <strong>Intervention toute la France :</strong> 101 départements couverts.
-          Île-de-France = sur site sous 48 h · Autres régions = 100 % à distance (visio), même exigence de qualité.
-        </div>
-
-        {/* Liste d'attente hors IDF (sur site) */}
-        <div className="mb-6 rounded-lg border border-gray-700 bg-gray-900 p-4print:hidden">
-          {attenteOk ? (
-            <p className="text-sm text-emerald-300">
-              ✅ Merci ! Vous serez averti dès l'ouverture de votre zone. Surveillez votre boîte mail.
-            </p>
-          ) : (
-            <div>
-              <p className="mb-2 text-sm text-gray-300">
-                📍 <strong>Accompagnement SUR SITE hors Île-de-France ?</strong> Rejoignez la liste d'attente : nous ouvrons une zone dès 10 entreprises inscrites. En attendant, le diagnostic à distance est disponible partout.
-              </p>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input value={attenteEmail} onChange={e => setAttenteEmail(e.target.value)} type="email" placeholder="votre@email.fr"
-                  className="flex-1 rounded-lg border border-gray-700 bg-gray-800 px-4 py-2.5 text-white outline-none focus:ring-2 focus:ring-blue-500" />
-                <input value={attenteRegion} onChange={e => setAttenteRegion(e.target.value)} placeholder="Votre région (ex: Auvergne-Rhône-Alpes)"
-                  className="flex-1 rounded-lg border border-gray-700 bg-gray-800 px-4 py-2.5 text-white outline-none focus:ring-2 focus:ring-blue-500" />
-                <button onClick={rejoindreListeAttente}
-                  className="rounded-lg bg-emerald-600 px-5 py-2.5 font-semibold text-white transition hover:bg-emerald-700">
-                  M'avertir
-                </button>
-              </div>
-              {attenteErreur && <p className="mt-2 text-xs text-red-400">{attenteErreur}</p>}
-            </div>
-          )}
+          💻 <strong>Diagnostic à distance, partout en France</strong> (en visio).
         </div>
 
         {!enLigne && (
@@ -669,12 +616,6 @@ export default function DiagnosticPage() {
                         className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ex: Montreuil, Lyon, Nantes..." />
                     </div>
                   </div>
-                  {/* AMÉLIORATION 2 : message dynamique selon la région */}
-                  <p className="md:col-span-2 text-xs text-gray-400">
-                    {form.region === 'Île-de-France'
-                      ? '🚗 Île-de-France : intervention sur site sous 48 h incluse dans le diagnostic.'
-                      : '💻 ' + form.region + ' : diagnostic 100 % à distance (visio + plateforme), même exigence de qualité.'}
-                  </p>
                 </div>
                 <button onClick={remplirDemo} className="mt-4 text-xs text-purple-400 hover:text-purple-300 underline">🧪 Remplir avec des données de test</button>
               </section>
