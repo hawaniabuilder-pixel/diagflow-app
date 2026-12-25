@@ -343,7 +343,7 @@ export default function Home() {
           Vous êtes dirigeant de PME ? Pas de temps à perdre ?
         </p>
         <h3 className="text-2xl font-bold text-white mb-6">
-          Recevez votre diagnostic sous 48 h ouvrées.
+          Recevez votre diagnostic sous 48 h ouvrées après notre entretien.
         </h3>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <a 

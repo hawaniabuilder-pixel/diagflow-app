@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Audit digital PME et accompagnement du dirigeant',
   description:
-    'Audit Flash pour dirigeants de PME sous 48 h ouvrées, puis coaching mensuel, kickoff 90 jours ou transformation complète : un plan d’action digital chiffré, avec un suivi.',
+    'Audit Flash pour dirigeants de PME sous 48 h ouvrées après entretien, puis coaching mensuel, kickoff 90 jours ou transformation complète : un plan d’action digital chiffré, avec un suivi.',
   alternates: { canonical: '/accompagnement' },
 }
 

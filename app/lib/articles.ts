@@ -474,7 +474,7 @@ export const ARTICLES: Article[] = [
         },
         apres: [
           'Côté public, le programme [France Num](https://www.francenum.gouv.fr) de l’État propose des ressources gratuites et un autodiagnostic en ligne pour les TPE et PME. C’est un bon point de départ ; un consultant apporte en plus l’entretien, le chiffrage et l’accompagnement. Beaucoup de consultants **déduisent le prix de l’audit** de la mission qui suit.',
-          'Vous êtes dirigeant et voulez un audit rapide ? Découvrez notre [audit digital pour dirigeants de PME en 48 h](/accompagnement).',
+          'Vous êtes dirigeant et voulez un audit rapide ? Découvrez notre [audit digital pour dirigeants de PME en 48 h ouvrées](/accompagnement).',
         ],
       },
       {

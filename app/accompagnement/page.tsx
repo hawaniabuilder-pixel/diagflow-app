@@ -104,7 +104,7 @@ export default function AccompagnementPage() {
           </h3>
           
           <p className="text-text-secondary mb-6 max-w-2xl">
-            Pas le temps de chercher un consultant ? Recevez votre diagnostic sous 48 h ouvrées. L’analyse est préparée avec l’IA, puis relue personnellement par le fondateur.
+            Pas le temps de chercher un consultant ? Recevez votre diagnostic sous 48 h ouvrées après notre entretien. L’analyse est préparée avec l’IA, puis relue personnellement par le fondateur.
           </p>
           
           <div className="grid md:grid-cols-2 gap-6">
@@ -118,7 +118,7 @@ export default function AccompagnementPage() {
                 <li>✓ Analyse IA approfondie</li>
                 <li>✓ Relecture par le fondateur</li>
                 <li>✓ Rapport PDF personnalisé</li>
-                <li>✓ Livraison sous 48h ouvrées</li>
+                <li>✓ Livraison sous 48 h ouvrées après notre entretien</li>
               </ul>
             <a 
   href="https://buy.stripe.com/14A7sM1nkdx60DC7Pa1wY04" 
