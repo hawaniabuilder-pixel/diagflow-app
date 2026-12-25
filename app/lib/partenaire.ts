@@ -11,11 +11,11 @@ export const PARTENAIRE = {
   accroche: 'Une assistante téléphonique IA qui répond aux appels au nom de l’entreprise, 24 h/24.',
   points: [
     'Répond à la place de l’équipe quand personne ne peut décrocher',
-    'Repère les urgences et propose un rendez-vous',
+    'Repère les urgences et note les demandes de rendez-vous (réservation dans le planning : formule Pro, 129 € HT)',
     'Envoie un résumé de chaque appel',
     'L’entreprise garde son numéro (simple renvoi d’appel)',
   ],
-  prix: 'Dès 79 € HT par mois, sans engagement, 14 jours d’essai',
+  prix: 'Dès 79 € HT par mois, plus 149 € HT de mise en service (une seule fois). Sans engagement, 14 jours d’essai',
   mention: 'Solution éditée par le fondateur de Vizion : nous vous le signalons en toute transparence.',
   site: 'https://mon-secretariat-ia.fr/?utm_source=vizion&utm_medium=rapport&utm_campaign=partenaire',
   demo: 'https://app.mon-secretariat-ia.fr/demo/f624f1cb',

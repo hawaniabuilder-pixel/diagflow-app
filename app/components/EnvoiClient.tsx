@@ -8,6 +8,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { alertesRestantes, controlerRapport, preparerEntretien } from '../lib/controle-rapport'
+import { estDiagnosticIA } from '../lib/diagnostic-schema'
 import { chargerProfil, finEmail, PROFIL_DEFAUT, type Profil } from '../lib/profil'
 
 const DUREE_LIEN_JOURS = 30
@@ -36,13 +38,19 @@ const inputClass =
 const boutonSecondaire =
   'inline-flex items-center gap-2 rounded-lg border border-gray-500 px-4 py-2.5 text-sm font-semibold text-gray-100 transition hover:border-gray-300'
 
+// Le rapport Express ne contient pas de plan sur 4 jours : le message ne doit pas l'annoncer
+const messagePropose = (express: boolean) =>
+  `Bonjour,\n\nSuite à notre entretien, vous trouverez ci-dessous votre diagnostic personnalisé : ${express
+    ? 'la synthèse de votre situation et vos 3 actions prioritaires.'
+    : 'les points qui vous font perdre du temps, les outils recommandés et un plan d\'action concret sur 4 jours.'}\n\nJe reste à votre disposition pour en discuter.\n\nBien cordialement,`
+
 export default function EnvoiClient({ diagnosticId, entreprise }: { diagnosticId: string; entreprise: string }) {
   const [infos, setInfos] = useState<InfosPartage | null>(null)
   const [emailClient, setEmailClient] = useState('')
   const [objet, setObjet] = useState(`Votre Vizion – ${entreprise}`)
-  const [message, setMessage] = useState(
-    `Bonjour,\n\nSuite à notre entretien, vous trouverez ci-dessous votre diagnostic personnalisé : les points de friction identifiés, les outils recommandés et un plan d'action concret sur 4 jours.\n\nJe reste à votre disposition pour en discuter.\n\nBien cordialement,`,
-  )
+  const [messageSaisi, setMessage] = useState<string | null>(null) // null = message proposé, selon le contenu réel du rapport
+  const [aVoir, setAVoir] = useState<{ nombre: number; express: boolean } | null>(null) // contrôle avant envoi
+  const message = messageSaisi ?? messagePropose(aVoir?.express ?? false)
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState('')
   const [copie, setCopie] = useState<'' | 'lien' | 'email'>('')
@@ -65,6 +73,15 @@ export default function EnvoiClient({ diagnosticId, entreprise }: { diagnosticId
     setInfos(lu)
     // Pré-remplit l'email du client s'il a déjà été saisi lors d'un envoi précédent
     if (lu.email_client) setEmailClient((e) => e || (lu.email_client as string))
+
+    // Points du contrôle avant envoi encore ouverts. Une lecture impossible n'empêche pas l'envoi.
+    const { data: rapport } = await supabase.from('diagnostics').select('*').eq('id', diagnosticId).maybeSingle()
+    if (rapport && estDiagnosticIA(rapport.diagnostic_json)) {
+      const d = rapport.diagnostic_json
+      const complet = { ...d, plan_4_jours: d.plan_4_jours ?? [], opportunites: d.opportunites ?? [] }
+      const alertes = controlerRapport(complet, preparerEntretien(rapport.transcription, rapport.questionnaire_reponses, rapport.effectif))
+      setAVoir({ nombre: alertesRestantes(alertes, d.verifications).length, express: d.template === 'express' })
+    }
   }, [diagnosticId])
 
   useEffect(() => {
@@ -83,6 +100,7 @@ export default function EnvoiClient({ diagnosticId, entreprise }: { diagnosticId
   // --- Étape 1 : validation par le consultant ---
   async function basculerValidation(coche: boolean) {
     setErreur('')
+    if (coche && aVoir?.nombre && !window.confirm(`Il reste ${aVoir.nombre} point${aVoir.nombre > 1 ? 's' : ''} à voir dans le contrôle avant envoi. Valider quand même ?`)) return
     const nouveau = coche ? 'validé' : 'analysé'
     const { error } = await supabase.from('diagnostics').update({ statut: nouveau }).eq('id', diagnosticId)
     if (error) {
@@ -171,6 +189,11 @@ export default function EnvoiClient({ diagnosticId, entreprise }: { diagnosticId
             className="rounded-lg border border-blue-500 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-200 transition hover:bg-blue-500/20">
             ✏️ Ouvrir la relecture
           </a>
+          {aVoir && (
+            <span className={`text-sm font-semibold ${aVoir.nombre ? 'text-amber-300' : 'text-green-400'}`}>
+              {aVoir.nombre ? `🛡️ ${aVoir.nombre} point${aVoir.nombre > 1 ? 's' : ''} à voir` : '🛡️ Contrôle terminé'}
+            </span>
+          )}
         </li>
         <li className="flex items-start gap-3 text-sm">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-500 text-xs font-bold">2</span>

@@ -2,15 +2,17 @@
 
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { besoinTelephoneDetecte, PARTENAIRE } from '../../../lib/partenaire';
 import { recalculer } from '../../../lib/calcul-financier';
 import RapportDiagnostic from '../../../components/RapportDiagnostic';
+import ControleAvantEnvoi from '../../../components/ControleAvantEnvoi';
+import { controlerRapport, preparerEntretien, preuveDansEntretien } from '../../../lib/controle-rapport';
 import type { BenchmarkSecteur, DiagnosticIA, Niveau, Positionnement, Recommandation } from '../../../lib/diagnostic-schema';
 const QUADRANTS: { valeur: Recommandation['quadrant']; libelle: string }[] = [
-  { valeur: 'quick_win', libelle: '⚡ Quick win (effort faible, impact élevé)' },
+  { valeur: 'quick_win', libelle: '⚡ Action rapide (effort faible, impact élevé)' },
   { valeur: 'projet_strategique', libelle: '🎯 Projet stratégique (effort élevé, impact élevé)' },
   { valeur: 'optimisation_simple', libelle: '🔧 Optimisation simple (effort faible, impact modéré)' },
   { valeur: 'a_eviter', libelle: '⛔ À éviter (effort élevé, impact faible)' },
@@ -40,6 +42,8 @@ type Diagnostic = {
   statut: string;
   updated_at: string;
   diagnostic_json: DiagnosticIA | null;
+  transcription: string | null;
+  questionnaire_reponses?: Record<string, unknown> | null;
 };
 
 // Valeur de départ (remplacée dès le chargement)
@@ -96,6 +100,16 @@ function Fiche({ nom, onRetirer, attention = '', children }: { nom: string; onRe
         Retirer du rapport
       </button>
     </div>
+  );
+}
+
+// La phrase de l'entretien sur laquelle s'appuie un point de friction (visible seulement ici, jamais par le client)
+function Preuve({ preuve }: { preuve: { phrase: string; exacte: boolean } | null }) {
+  if (!preuve) return null;
+  return (
+    <p className={`break-words text-xs ${preuve.exacte ? 'text-green-300' : 'text-amber-300'}`}>
+      {preuve.exacte ? '✓ Dit mot pour mot dans l’entretien' : 'Phrase la plus proche dans l’entretien'} : « {preuve.phrase} »
+    </p>
   );
 }
 
@@ -193,6 +207,14 @@ export default function RelecturePage() {
     return () => window.removeEventListener('beforeunload', avantFermeture);
   }, []);
 
+  // Contrôle avant envoi : l'entretien est préparé une seule fois, le rapport est recontrôlé à chaque modification
+  const entretien = useMemo(
+    () => preparerEntretien(diagnostic?.transcription, diagnostic?.questionnaire_reponses, diagnostic?.effectif),
+    [diagnostic],
+  );
+  const dDiffere = useDeferredValue(d); // la saisie reste fluide, même avec un très long entretien
+  const alertes = useMemo(() => (chargement || incompatible ? [] : controlerRapport(dDiffere, entretien)), [dDiffere, entretien, chargement, incompatible]);
+
   const changer = useCallback((transformation: (actuel: DiagnosticIA) => DiagnosticIA) => {
     setD((actuel) => (actuel ? recalculer(transformation(actuel)) : actuel));
     version.current += 1;
@@ -283,6 +305,9 @@ export default function RelecturePage() {
           </label>
         )}
 
+        <ControleAvantEnvoi alertes={alertes} faites={d.verifications ?? []} entretienDisponible={entretien.disponible}
+          onChange={(verifications) => changer((a) => ({ ...a, verifications }))} />
+
         {/* Éditeur : chaque champ modifié est enregistré automatiquement, les montants sont recalculés */}
         <section className="mb-8 space-y-6 rounded-xl border border-blue-900 bg-gray-900 p-5 print:hidden">
           <h2 className="text-lg font-bold">✏️ Modifier le contenu</h2>
@@ -305,6 +330,7 @@ export default function RelecturePage() {
               <Fiche key={p.id ?? i} nom={p.titre} onRetirer={() => retirer('points_friction', i)}>
                 <Champ label="Titre" valeur={p.titre} onChange={(v) => maj('points_friction', i, { titre: v })} />
                 <Champ label="Description" valeur={p.description} lignes={4} onChange={(v) => maj('points_friction', i, { description: v })} />
+                <Preuve preuve={preuveDansEntretien(p.description, entretien)} />
                 <div className="grid gap-2 md:grid-cols-2">
                   <Nombre label="Heures perdues / semaine" valeur={p.impact_heures_semaine} onChange={(v) => maj('points_friction', i, { impact_heures_semaine: v })} />
                   <Choix label="Urgence" valeur={p.urgence} options={NIVEAUX} onChange={(v) => maj('points_friction', i, { urgence: v })} />

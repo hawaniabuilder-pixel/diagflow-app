@@ -35,7 +35,7 @@ const heuresFr = (n: number) => (Number(n) || 0).toLocaleString('fr-FR', { maxim
 const heuresGagnees = (n: number) => (n > 0 ? ` · ${heuresFr(n)} h/sem. gagnées` : '')
 
 const QUADRANTS: { cle: Recommandation['quadrant']; titre: string; aide: string; vide: string; bord: string; fond: string; texte: string }[] = [
-  { cle: 'quick_win', titre: '⚡ Quick wins', aide: 'Effort faible · impact élevé → à faire en premier', vide: 'Aucune pour l’instant.', bord: 'border-green-600', fond: 'bg-green-950/40', texte: 'text-green-300' },
+  { cle: 'quick_win', titre: '⚡ Actions rapides', aide: 'Effort faible · impact élevé → à faire en premier', vide: 'Aucune pour l’instant.', bord: 'border-green-600', fond: 'bg-green-950/40', texte: 'text-green-300' },
   { cle: 'projet_strategique', titre: '🎯 Projets stratégiques', aide: 'Effort élevé · impact élevé → à planifier', vide: 'Aucun pour l’instant.', bord: 'border-blue-600', fond: 'bg-blue-950/40', texte: 'text-blue-300' },
   { cle: 'optimisation_simple', titre: '🔧 Optimisations simples', aide: 'Effort faible · impact modéré → si le temps le permet', vide: 'Aucune pour l’instant.', bord: 'border-yellow-600', fond: 'bg-yellow-950/30', texte: 'text-yellow-200' },
   { cle: 'a_eviter', titre: '⛔ À éviter pour l’instant', aide: 'Effort élevé · impact faible → non compté dans les gains', vide: 'Rien à signaler : toutes les solutions proposées valent l’effort.', bord: 'border-red-700', fond: 'bg-red-950/30', texte: 'text-red-300' },

@@ -68,7 +68,7 @@ export function modeleEmail(etape: EtapeRelance, entreprise: string, lienRapport
     case 'j7':
       return {
         objet: `${entreprise} – on met en place les premières recommandations ?`,
-        corps: `Bonjour,\n\nLe plan d'action du diagnostic prévoit des « quick wins » réalisables en quelques jours, avec un gain de temps rapide pour vos équipes.\n\nSouhaitez-vous que je vous accompagne pour les mettre en place ? Je peux vous proposer un planning et un chiffrage précis lors d'un court échange.${lien}\n\nBien cordialement,${fin}${DESINSCRIPTION}`,
+        corps: `Bonjour,\n\nLe plan d'action du diagnostic prévoit des actions simples, réalisables en quelques jours, avec un gain de temps rapide pour vos équipes.\n\nSouhaitez-vous que je vous accompagne pour les mettre en place ? Je peux vous proposer un planning et un chiffrage précis lors d'un court échange.${lien}\n\nBien cordialement,${fin}${DESINSCRIPTION}`,
       }
     case 'j14':
       return {

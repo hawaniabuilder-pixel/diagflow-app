@@ -175,6 +175,7 @@ export type MoisSuivi = {
 }
 
 export type DiagnosticIA = {
+  verifications?: string[] // points du contrôle avant envoi cochés « C’est vérifié » (codes sans texte)
   partenaire_masque?: boolean // le consultant a retiré l’encadré partenaire du rapport
   template?: TemplateId // absent sur les anciens diagnostics = « Complet »
   benchmark_secteur?: BenchmarkSecteur // Premium seulement
