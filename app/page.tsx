@@ -287,7 +287,7 @@ export default function Home() {
                 <p className="text-lg font-bold">👥 Équipe{!ABONNEMENTS_OUVERTS && <span className="ml-2 rounded-full border border-amber-500/60 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-200">Ouverture prochaine</span>}</p>
                 <p className="mt-1 text-sm text-gray-400">Pour un cabinet</p>
                 <p className="mt-4 text-3xl font-bold">{PRIX_OFFRE_EQUIPE} €<span className="text-base font-medium text-gray-400"> / mois</span></p>
-                <p className="text-sm text-gray-400">pour {PLACES_OFFRE_EQUIPE} consultants, soit {Math.round((PRIX_OFFRE_EQUIPE / PLACES_OFFRE_EQUIPE) * 10) / 10} € par personne</p>
+                <p className="text-sm text-gray-400">pour {PLACES_OFFRE_EQUIPE} consultants, soit {(PRIX_OFFRE_EQUIPE / PLACES_OFFRE_EQUIPE).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € par personne</p>
                 <ul className="mt-5 space-y-2 text-sm text-gray-300">
                   <li>✓ Tout le Solo, pour chaque consultant</li>
                   <li>✓ Rôles Admin, Consultant et Viewer</li>
