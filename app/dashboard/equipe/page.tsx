@@ -15,7 +15,7 @@ import { lienMailto } from '../../lib/relances'
 import { ABONNEMENTS_OUVERTS, ANALYSES_IA_INCLUSES, ANALYSES_OFFERTES_ESSAI, MESSAGE_ABONNEMENTS_BIENTOT } from '../../lib/entreprise'
 import {
   chargerInvitations, chargerMembres, chargerMonEquipe, emailInvitation, etatLicence, infoRole, joursRestants,
-  JOURS_ESSAI, lienDemandeActivation, lienInvitation, messageErreurEquipe, PLACES_OFFRE_EQUIPE, PRIX_OFFRE_EQUIPE,
+  JOURS_ESSAI, licenceEnCours, lienDemandeActivation, lienInvitation, messageErreurEquipe, PLACES_OFFRE_EQUIPE, PRIX_OFFRE_EQUIPE,
   ROLES, type Invitation, type Membre, type ResumeEquipe, type Role,
 } from '../../lib/equipe'
 import {
@@ -393,10 +393,10 @@ export default function EquipePage() {
                   )}
 
                   {/* 💳 Payer (pas encore d'abonnement) */}
-                  {estAdmin && !abonnementEnCours(abonnement) && !equipe.licence_active && !ABONNEMENTS_OUVERTS && (
+                  {estAdmin && !abonnementEnCours(abonnement) && !licenceEnCours(equipe) && !ABONNEMENTS_OUVERTS && (
                     <p className="mt-3 rounded-lg border border-amber-700/60 bg-amber-950/30 p-3 text-sm text-amber-100">{MESSAGE_ABONNEMENTS_BIENTOT}</p>
                   )}
-                  {estAdmin && !abonnementEnCours(abonnement) && !equipe.licence_active && ABONNEMENTS_OUVERTS && (
+                  {estAdmin && !abonnementEnCours(abonnement) && !licenceEnCours(equipe) && ABONNEMENTS_OUVERTS && (
                     <>
                       <button type="button" onClick={payer} disabled={paiement !== null}
                         className="mt-3 inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold transition hover:bg-orange-600 disabled:opacity-50">

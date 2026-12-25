@@ -2,7 +2,7 @@
 // Toute la sécurité est dans Supabase (fichier supabase/07_equipes.sql) ;
 // ce fichier sert à lire les infos et à afficher des textes clairs.
 import { supabase } from './supabase'
-import { ENTREPRISE, PLACES_OFFRE_EQUIPE, PRIX_OFFRE_EQUIPE } from './entreprise'
+import { ABONNEMENTS_OUVERTS, ENTREPRISE, PLACES_OFFRE_EQUIPE, PRIX_OFFRE_EQUIPE } from './entreprise'
 
 export type Role = 'admin' | 'consultant' | 'viewer'
 
@@ -136,9 +136,12 @@ export function joursRestants(iso: string | null) {
 
 const dateLongue = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
+// Licence payée et pas encore terminée (licence_active peut rester à true après la date de fin)
+export const licenceEnCours = (e: ResumeEquipe) => e.licence_active && (!e.licence_jusqu_au || new Date(e.licence_jusqu_au) > new Date())
+
 // Texte + couleur de l'état de la licence
 export function etatLicence(e: ResumeEquipe): { titre: string; detail: string; ton: 'vert' | 'orange' | 'rouge' } {
-  const licencePayee = e.licence_active && (!e.licence_jusqu_au || new Date(e.licence_jusqu_au) > new Date())
+  const licencePayee = licenceEnCours(e)
   if (licencePayee) {
     return {
       titre: '✅ Licence Équipe active',
@@ -156,7 +159,9 @@ export function etatLicence(e: ResumeEquipe): { titre: string; detail: string; t
   }
   return {
     titre: '⛔ Essai terminé : le partage est en pause',
-    detail: 'Vos diagnostics restent intacts. Activez l’offre Équipe pour retrouver le partage et les invitations.',
+    detail: ABONNEMENTS_OUVERTS
+      ? 'Vos diagnostics restent intacts. Activez l’offre Équipe pour retrouver le partage et les invitations.'
+      : 'Vos diagnostics restent intacts et vous pouvez continuer à travailler seul.',
     ton: 'rouge',
   }
 }

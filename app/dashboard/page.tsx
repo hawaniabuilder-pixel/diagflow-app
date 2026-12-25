@@ -702,7 +702,7 @@ export default function DashboardPage() {
                 {filtresActifs && ` sur ${lignes.length}`} · cliquez sur un titre de colonne pour trier
               </p>
               {/* Sur petit écran, le tableau défile horizontalement */}
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full min-w-[1050px] text-sm">
                   <caption className="sr-only">Liste de vos diagnostics. Les titres de colonnes Client, Statut, Créé le, Impact et Prix permettent de trier.</caption>
                   <thead className="text-xs text-gray-400">

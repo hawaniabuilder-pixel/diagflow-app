@@ -1,6 +1,7 @@
 // PAIEMENT des offres Solo (29 €/mois) et Équipe (99 €/mois) avec Stripe (côté navigateur).
 // Le navigateur ne voit JAMAIS la carte bancaire : le paiement se fait sur la page sécurisée de Stripe.
 // Les routes serveur sont dans app/api/stripe/ et la base dans supabase/11_paiement_stripe.sql et 13_offres.sql.
+import { ABONNEMENTS_OUVERTS } from './entreprise'
 import { supabase } from './supabase'
 
 export type Abonnement = {
@@ -69,6 +70,7 @@ export async function actualiserAbonnementSolo(): Promise<{ abonnement: Abonneme
 }
 
 export async function chargerAbonnementSolo(): Promise<Abonnement | null> {
+  if (!ABONNEMENTS_OUVERTS) return null // pas encore ouvert : on ignore les abonnements créés pendant les essais
   const { data, error } = await supabase
     .from('abonnements_solo')
     .select('statut, fin_periode, annulation_prevue, stripe_customer_id')
@@ -79,6 +81,7 @@ export async function chargerAbonnementSolo(): Promise<Abonnement | null> {
 
 // --- Offre ÉQUIPE : lecture simple (sans appeler Stripe) : null si pas d'abonnement ou si le script 11 manque
 export async function chargerAbonnement(): Promise<Abonnement | null> {
+  if (!ABONNEMENTS_OUVERTS) return null // pas encore ouvert : on ignore les abonnements créés pendant les essais
   const { data, error } = await supabase
     .from('abonnements_stripe')
     .select('statut, fin_periode, annulation_prevue, stripe_customer_id')
