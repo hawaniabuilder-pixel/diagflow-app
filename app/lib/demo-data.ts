@@ -106,7 +106,7 @@ export function diagnosticDemo(entreprise: string, tauxHoraire: number, options:
         'Centraliser les commandes professionnelles dans un formulaire unique',
         'Partager les plannings sur une application dédiée',
       ],
-      accroche: 'Trois actions simples, réalisables en quelques jours, pour libérer environ 8 heures par semaine.',
+      accroche: 'Trois actions simples, réalisables en quelques jours, pour libérer environ 8 heures par semaine, et 9,5 heures avec les deux suivantes.',
     },
     points_friction: [
       { id: 'F1', titre: 'Facturation manuelle', description: 'Les factures sont faites sur Excel et envoyées une par une. Les relances ne sont pas systématiques.', impact_heures_semaine: 6, urgence: 'élevée', categorie: 'processus' },

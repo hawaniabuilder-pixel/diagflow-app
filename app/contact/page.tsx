@@ -24,18 +24,16 @@ export default function ContactPage() {
           <p className="text-sm text-gray-500 uppercase tracking-wider mb-3 font-semibold">Notre adresse email :</p>
           
           {/* L'EMAIL EN GROS - Texte simple, copiable */}
-          <span 
-            className="block text-2xl md:text-3xl font-mono text-blue-400 break-all select-all cursor-pointer hover:text-blue-300 transition-colors z-10 relative"
-            onClick={() => navigator.clipboard.writeText('contact@vizionscan.com')}
+          <a
+            href="mailto:contact@vizionscan.com?subject=Demande%20d%E2%80%99entretien%20Vizion%20Scan"
+            className="block text-2xl md:text-3xl font-mono text-blue-400 break-all hover:text-blue-300 transition-colors z-10 relative"
           >
             contact@vizionscan.com
-          </span>
+          </a>
           
           {/* INSTRUCTIONS CORRIGÉES (Pas de symbole ">") */}
           <p className="mt-6 text-xs text-gray-500 italic">
-            👆 Cliquez sur l'adresse ci-dessus pour la sélectionner.<br/>
-            Puis faites un clic droit et choisissez "Copier".<br/>
-            Enfin, ouvrez Gmail ou Outlook et collez-la (Ctrl+V).
+            Cliquez sur l’adresse pour écrire. Dites-nous votre activité, le nombre de personnes et ce qui vous fait perdre du temps.
           </p>
         </div>
 

@@ -125,6 +125,10 @@ export default function Home() {
           <a href="/accompagnement" className="underline decoration-dotted underline-offset-4 hover:text-white transition-colors font-bold whitespace-nowrap">
             Audit Flash pour dirigeants de PME (48 h ouvrées) →
           </a>
+          <span aria-hidden="true">·</span>
+          <a href="/test-facture-electronique" className="underline decoration-dotted underline-offset-4 hover:text-white transition-colors font-bold">
+            Test gratuit facture électronique →
+          </a>
         </p>
       </div>
       {/* En-tête */}

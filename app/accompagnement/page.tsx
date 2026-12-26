@@ -1,13 +1,9 @@
 'use client';
-import { JOURS_CORRECTIONS, TARIF_HORAIRE } from '../lib/entreprise'
+import { COMMANDES_OUVERTES, JOURS_CORRECTIONS, TARIF_HORAIRE } from '../lib/entreprise'
 
 // Règle de cette page : aucune fausse rareté, aucun prix barré jamais pratiqué, aucun « le plus choisi » sans clients.
 
 export default function AccompagnementPage() {
-  const LINK_COACHING = 'https://buy.stripe.com/8x2bJ2giefFe5XWb1m1wY07'; 
-  const LINK_KICKOFF = 'https://buy.stripe.com/7sYbJ25DA9gQcmkb1m1wY05';   
-  const LINK_TRANSFORMATION = 'https://buy.stripe.com/6oUcN68PM9gQeus1qM1wY06'; 
-  
   return (
     <main className="min-h-screen bg-ocean text-text-primary p-4 md:p-8">
       {/* CONTENEUR CENTRAL */}
@@ -16,95 +12,30 @@ export default function AccompagnementPage() {
         {/* EN-TÊTE IMPACTANT */}
         <header className="text-center space-y-4 pt-8">
           <h1 className="text-3xl md:text-5xl font-black tracking-tight">
-            Votre diagnostic montre quoi améliorer.<br/>
-            <span className="bg-gradient-to-r from-electric to-emerald bg-clip-text text-transparent italic">L'accompagnement vous aide à le faire.</span>
+            Trouvez où votre entreprise perd du temps.<br/>
+            <span className="bg-gradient-to-r from-electric to-emerald bg-clip-text text-transparent italic">Puis corrigez-le, à votre rythme.</span>
           </h1>
           
           <p className="text-lg text-text-secondary max-w-3xl mx-auto">
-            Vous avancez à votre rythme, avec un interlocuteur unique : le fondateur de Vizion Scan. À partir de 79 € HT par mois.
+            Un entretien, un diagnostic chiffré sous 48 h ouvrées, puis un accompagnement si vous en voulez un. Un seul interlocuteur : le fondateur de Vizion Scan.
           </p>
+          {!COMMANDES_OUVERTES && (
+            <p className="mx-auto max-w-2xl rounded-lg border border-electric/40 bg-electric/10 px-4 py-3 text-sm text-text-secondary">
+              Les commandes ne sont pas encore ouvertes : aucun paiement n’est demandé. Vous pouvez déjà nous écrire pour parler de votre entreprise.
+            </p>
+          )}
         </header>
 
-        {/* GRILLE DES OFFRES PREMIUM */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          
-          {/* CARTE 1 : COACHING MENSUEL */}
-          <article className="relative rounded-2xl border border-emerald/30 bg-ocean-light p-8 shadow-card-dark hover:border-emerald transition-all duration-300 group overflow-hidden">
-            <h2 className="text-2xl font-bold mb-2 text-white">Coaching mensuel</h2>
-            <div className="flex items-baseline gap-2 mb-4">
-              <span className="text-4xl font-black text-electric">79 €</span>
-              <span className="text-sm text-text-muted">HT / mois</span>
-            </div>
-            
-            <ul className="space-y-3 text-sm text-text-secondary mb-8">
-              <li className="flex items-center gap-2"><span className="text-emerald">✓</span> Tout le plan Solo inclus</li>
-              <li className="flex items-center gap-2"><span className="text-emerald">✓</span> 1 session visio d'1 h/mois</li>
-              <li className="flex items-center gap-2"><span className="text-emerald">✓</span> Support WhatsApp 5 j/7</li>
-              <li className="flex items-center gap-2"><span className="text-emerald">✓</span> Revue KPI trimestrielle</li>
-            </ul>
-
-            <a href={LINK_COACHING} target="_blank" rel="noopener noreferrer" 
-               className="block w-full text-center rounded-xl bg-coral hover:bg-coral-hover text-white font-bold py-4 shadow-glow-coral transition-all active:scale-[0.98]">
-              Choisir le Coaching →
-            </a>
-            <p className="mt-3 text-xs text-center text-text-muted">Abonnement mensuel de 79 € HT</p>
-          </article>
-
-          {/* CARTE 2 : KICKOFF 90 JOURS (PONCTUEL) */}
-          <article className="rounded-2xl border border-ocean-lighter bg-ocean-light/50 p-8 shadow-card-dark hover:border-electric/50 transition-all duration-300">
-            <h2 className="text-2xl font-bold mb-2 text-white">Kickoff 90 jours</h2>
-            <div className="flex items-baseline gap-2 mb-4">
-              <span className="text-4xl font-black text-white">490 €</span>
-              <span className="text-sm text-text-muted">unique</span>
-            </div>
-            
-            <ul className="space-y-3 text-sm text-text-secondary mb-8">
-              <li className="flex items-center gap-2"><span className="text-electric">→</span> Plan 90 jours personnalisé</li>
-              <li className="flex items-center gap-2"><span className="text-electric">→</span> 2 sessions visio d'1 h</li>
-              <li className="flex items-center gap-2"><span className="text-electric">→</span> Checklists mise en place outils</li>
-              <li className="flex items-center gap-2"><span className="text-electric">→</span> Support email 60 jours</li>
-            </ul>
-
-            <a href={LINK_KICKOFF} target="_blank" rel="noopener noreferrer" 
-               className="block w-full text-center rounded-xl border-2 border-electric/50 bg-transparent hover:bg-electric/10 text-electric font-bold py-4 transition-all active:scale-[0.98]">
-              Choisir Kickoff
-            </a>
-             <p className="mt-3 text-xs text-center text-text-muted">Offert si vous passez à la Transformation totale sous 30 jours</p>
-          </article>
-
-          {/* CARTE 3 : TRANSFORMATION TOTALE (PREMIUM) */}
-          <article className="rounded-2xl border border-ocean-lighter bg-ocean-light/50 p-8 shadow-card-dark hover:border-coral/50 transition-all duration-300">
-            <h2 className="text-2xl font-bold mb-2 text-white">Transformation totale</h2>
-            <div className="flex items-baseline gap-2 mb-4">
-              <span className="text-4xl font-black text-white">590 €</span>
-              <span className="text-sm text-text-muted">unique</span>
-            </div>
-            
-            <ul className="space-y-3 text-sm text-text-secondary mb-8">
-              <li className="flex items-center gap-2"><span className="text-coral">★</span> Tout le Kickoff inclus</li>
-              <li className="flex items-center gap-2"><span className="text-coral">★</span> 4 sessions visio + WhatsApp 90 j</li>
-              <li className="flex items-center gap-2"><span className="text-coral">★</span> Mise en place AVEC vous (écran partagé)</li>
-              <li className="flex items-center gap-2"><span className="text-coral">★</span> Suivi KPI J30/J60/J90 + Rapport final</li>
-            </ul>
-
-            <a href={LINK_TRANSFORMATION} target="_blank" rel="noopener noreferrer" 
-               className="block w-full text-center rounded-xl bg-coral hover:bg-coral-hover text-white font-bold py-4 shadow-glow-coral transition-all active:scale-[0.98]">
-              Choisir la Transformation →
-            </a>
-             <p className="mt-3 text-xs text-center text-text-muted">Comprend aussi : 1 session d’urgence et 30 jours de WhatsApp en plus</p>
-          </article>
-
-        </section>
         {/* --- NOUVELLE SECTION : DIAGNOSTIC DIRECT POUR PME --- */}
         <section className="mt-16 rounded-2xl border border-coral/50 bg-ocean-light p-8 shadow-card-dark relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-coral/10 blur-full -z-10"></div>
           
           <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-            ⚡ Besoin d’un avis rapide ?
+            ⚡ Commencez par l’Audit Flash
           </h3>
           
           <p className="text-text-secondary mb-6 max-w-2xl">
-            Pas le temps de chercher un consultant ? Recevez votre diagnostic sous 48 h ouvrées après notre entretien. L’analyse est préparée avec l’IA, puis relue personnellement par le fondateur.
+            Recevez votre diagnostic sous 48 h ouvrées après notre entretien. L’analyse est préparée avec l’IA, puis relue personnellement par le fondateur.
           </p>
           
           <div className="grid md:grid-cols-2 gap-6">
@@ -121,12 +52,10 @@ export default function AccompagnementPage() {
                 <li>✓ Livraison sous 48 h ouvrées après notre entretien</li>
               </ul>
             <a 
-  href="https://buy.stripe.com/14A7sM1nkdx60DC7Pa1wY04" 
-  target="_blank" 
-  rel="noopener noreferrer"
+  href="/contact"
   className="w-full block text-center py-3 rounded-lg bg-transparent border-2 border-electric text-electric font-bold hover:bg-electric/10 transition-all active:scale-[0.98]"
 >
-  Commander mon Audit Flash →
+  Demander un Audit Flash →
 </a>
             </div>
 
@@ -155,6 +84,81 @@ export default function AccompagnementPage() {
           <p className="mt-4 text-xs text-center text-muted italic">
             Chaque audit est relu personnellement par le fondateur avant de vous être envoyé.
           </p>
+          <p className="mt-6 text-center text-sm text-text-secondary">
+            Pas sûr d’être prêt pour la facture électronique ?{' '}
+            <a href="/test-facture-electronique" className="font-semibold text-electric underline hover:text-white">Faites d’abord le test gratuit</a>
+          </p>
+        </section>
+        {/* GRILLE DES OFFRES PREMIUM */}
+        <h2 className="text-center text-2xl font-bold text-white">Et après l’audit : l’accompagnement</h2>
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          
+          {/* CARTE 1 : COACHING MENSUEL */}
+          <article className="relative rounded-2xl border border-emerald/30 bg-ocean-light p-8 shadow-card-dark hover:border-emerald transition-all duration-300 group overflow-hidden">
+            <h2 className="text-2xl font-bold mb-2 text-white">Coaching mensuel</h2>
+            <div className="flex items-baseline gap-2 mb-4">
+              <span className="text-4xl font-black text-electric">79 €</span>
+              <span className="text-sm text-text-muted">HT / mois</span>
+            </div>
+            
+            <ul className="space-y-3 text-sm text-text-secondary mb-8">
+              <li className="flex items-center gap-2"><span className="text-emerald">✓</span> Tout le plan Solo inclus</li>
+              <li className="flex items-center gap-2"><span className="text-emerald">✓</span> 1 session visio d'1 h/mois</li>
+              <li className="flex items-center gap-2"><span className="text-emerald">✓</span> Questions par e-mail entre les sessions</li>
+              <li className="flex items-center gap-2"><span className="text-emerald">✓</span> Revue KPI trimestrielle</li>
+            </ul>
+
+            <a href="/contact"
+               className="block w-full text-center rounded-xl bg-coral hover:bg-coral-hover text-white font-bold py-4 shadow-glow-coral transition-all active:scale-[0.98]">
+              Parler du Coaching →
+            </a>
+            <p className="mt-3 text-xs text-center text-text-muted">Abonnement mensuel de 79 € HT</p>
+          </article>
+
+          {/* CARTE 2 : KICKOFF 90 JOURS (PONCTUEL) */}
+          <article className="rounded-2xl border border-ocean-lighter bg-ocean-light/50 p-8 shadow-card-dark hover:border-electric/50 transition-all duration-300">
+            <h2 className="text-2xl font-bold mb-2 text-white">Kickoff 90 jours</h2>
+            <div className="flex items-baseline gap-2 mb-4">
+              <span className="text-4xl font-black text-white">490 €</span>
+              <span className="text-sm text-text-muted">unique</span>
+            </div>
+            
+            <ul className="space-y-3 text-sm text-text-secondary mb-8">
+              <li className="flex items-center gap-2"><span className="text-electric">→</span> Plan 90 jours personnalisé</li>
+              <li className="flex items-center gap-2"><span className="text-electric">→</span> 2 sessions visio d'1 h</li>
+              <li className="flex items-center gap-2"><span className="text-electric">→</span> Checklists mise en place outils</li>
+              <li className="flex items-center gap-2"><span className="text-electric">→</span> Support email 60 jours</li>
+            </ul>
+
+            <a href="/contact"
+               className="block w-full text-center rounded-xl border-2 border-electric/50 bg-transparent hover:bg-electric/10 text-electric font-bold py-4 transition-all active:scale-[0.98]">
+              Parler du Kickoff
+            </a>
+             <p className="mt-3 text-xs text-center text-text-muted">Offert si vous passez à la Transformation totale sous 30 jours</p>
+          </article>
+
+          {/* CARTE 3 : TRANSFORMATION TOTALE (PREMIUM) */}
+          <article className="rounded-2xl border border-ocean-lighter bg-ocean-light/50 p-8 shadow-card-dark hover:border-coral/50 transition-all duration-300">
+            <h2 className="text-2xl font-bold mb-2 text-white">Transformation totale</h2>
+            <div className="flex items-baseline gap-2 mb-4">
+              <span className="text-4xl font-black text-white">590 €</span>
+              <span className="text-sm text-text-muted">unique</span>
+            </div>
+            
+            <ul className="space-y-3 text-sm text-text-secondary mb-8">
+              <li className="flex items-center gap-2"><span className="text-coral">★</span> Tout le Kickoff inclus</li>
+              <li className="flex items-center gap-2"><span className="text-coral">★</span> 4 sessions visio + WhatsApp 90 j</li>
+              <li className="flex items-center gap-2"><span className="text-coral">★</span> Mise en place AVEC vous (écran partagé)</li>
+              <li className="flex items-center gap-2"><span className="text-coral">★</span> Suivi KPI J30/J60/J90 + Rapport final</li>
+            </ul>
+
+            <a href="/contact"
+               className="block w-full text-center rounded-xl bg-coral hover:bg-coral-hover text-white font-bold py-4 shadow-glow-coral transition-all active:scale-[0.98]">
+              Parler de la Transformation →
+            </a>
+             <p className="mt-3 text-xs text-center text-text-muted">Comprend aussi : 1 session d’urgence et 30 jours de WhatsApp en plus</p>
+          </article>
+
         </section>
         {/* CE QUI EST COMPRIS, CE QUI EST EN PLUS */}
         <section className="mt-16 rounded-2xl border border-ocean-lighter bg-ocean-light/50 p-8">
@@ -188,7 +192,7 @@ export default function AccompagnementPage() {
              <a href="/dashboard/settings" className="px-6 py-3 rounded-lg bg-ocean-light border border-ocean-lighter text-white font-semibold hover:border-electric transition-colors">
                Gérer mon abonnement logiciel
              </a>
-             <a href={`mailto:hawaniabuilder@gmail.com?subject=Question%20Accompagnement`} className="px-6 py-3 rounded-lg bg-transparent border border-electric text-electric font-semibold hover:bg-electric/10 transition-colors">
+             <a href="/contact" className="px-6 py-3 rounded-lg bg-transparent border border-electric text-electric font-semibold hover:bg-electric/10 transition-colors">
                Poser une question préalable
              </a>
           </div>

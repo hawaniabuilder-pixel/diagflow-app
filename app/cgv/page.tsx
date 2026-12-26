@@ -4,7 +4,7 @@
 // ✏️ Les informations se remplissent dans app/lib/entreprise.ts.
 import type { Metadata } from 'next'
 import PageLegale, { Info, Section } from '../components/PageLegale'
-import {
+import { COMMANDES_OUVERTES,
   ABONNEMENTS_OUVERTS,
   ANALYSES_IA_INCLUSES,
   ANALYSES_OFFERTES_ESSAI,
@@ -146,6 +146,9 @@ export default function CgvPage() {
           Cet article concerne les prestations réalisées par l’éditeur (Audits Flash, Coaching, Kickoff, Transformation totale), réservées aux professionnels.
           Chaque prestation comprend uniquement ce qui est décrit dans l’offre au jour de la commande.
         </p>
+        {!COMMANDES_OUVERTES && (
+          <p><strong>Les commandes ne sont pas encore ouvertes.</strong> Les règles ci-dessous s’appliqueront à leur ouverture.</p>
+        )}
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>Compris :</strong> une série de corrections du document livré, demandée en une seule fois et par écrit dans

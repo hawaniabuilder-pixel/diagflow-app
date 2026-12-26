@@ -15,18 +15,18 @@ export const estACompleter = (valeur: string | null | undefined) => !valeur || v
 // --- Qui édite le site (toi) ---
 export const ENTREPRISE = {
   nomCommercial: 'Vizion Scan',
-  raisonSociale: 'Vision scan en cour de construction',
-  formeJuridique: 'Particulier porteur de projet',
+  raisonSociale: 'Faouzi Ahamada',
+  formeJuridique: 'Porteur de projet, entreprise pas encore immatriculée',
   capital: '', // ex. « 1 000 € » pour une société ; laisse vide pour une micro-entreprise
-  siret: '',
+  siret: 'pas encore attribué',
   rcs: '', // ex. « RCS Lyon 123 456 789 » ; laisse vide si tu n'es pas inscrit au RCS
-  tva: '', // numéro de TVA intracommunautaire ; laisse vide si « TVA non applicable, art. 293 B du CGI »
+  tva: 'sans objet avant l’immatriculation', // numéro de TVA intracommunautaire ; laisse vide si « TVA non applicable, art. 293 B du CGI »
   adresse: '23 rue de la paix 92000 Nanterre',
   email: 'contact@vizionscan.com',
   telephone: '', // facultatif
   directeurPublication: 'Faouzi AHAMADA',
   villeTribunal: 'Nanterre',
-  dateMiseAJour: '16 octobre 2026',
+  dateMiseAJour: '26 décembre 2026',
 }
 
 // --- Où le site est hébergé ---
@@ -54,6 +54,11 @@ export const ANALYSES_OFFERTES_ESSAI = 3 // essai gratuit, au total (doit corres
 // Audits et accompagnements : ce qui dépasse l'offre est facturé à l'heure, après accord écrit du client
 export const TARIF_HORAIRE = 60 // € HT de l'heure, compté par demi-heure
 export const JOURS_CORRECTIONS = 14 // délai pour demander la série de corrections comprise
+
+// Audits et accompagnements : passe à true SEULEMENT quand l'entreprise est immatriculée (SIRET rempli ci-dessus).
+// Tant que c'est false, aucun lien de paiement n'est affiché : les boutons mènent à la page Contact.
+// Les anciens liens Stripe sont dans l'historique Git (app/accompagnement/page.tsx, avant le 26 décembre 2026).
+export const COMMANDES_OUVERTES: boolean = false
 
 // Abonnements Solo et Équipe : passe à true le jour où le paiement Stripe est branché (clés dans Vercel).
 // Tant que c'est false, le site affiche « Ouverture prochaine » et aucun bouton de paiement.
