@@ -1,5 +1,6 @@
 'use client';
 import { COMMANDES_OUVERTES, JOURS_CORRECTIONS, TARIF_HORAIRE } from '../lib/entreprise'
+import { PARTENAIRE } from '../lib/partenaire'
 
 // Règle de cette page : aucune fausse rareté, aucun prix barré jamais pratiqué, aucun « le plus choisi » sans clients.
 
@@ -179,6 +180,25 @@ export default function AccompagnementPage() {
             </div>
           </div>
           <p className="mt-6 text-xs text-text-muted">Détails dans nos <a href="/cgv#accompagnements" className="underline hover:text-white">conditions générales</a>.</p>
+        </section>
+
+        {/* AUTRE OUTIL DU MÊME FONDATEUR : pour ceux dont le problème est le téléphone */}
+        <section className="mt-16 rounded-2xl border border-ocean-lighter bg-ocean-light/50 p-8 grid gap-6 md:grid-cols-[1.6fr_1fr] md:items-center">
+          <div>
+            <h3 className="text-xl font-bold text-white mb-2">Votre problème, c’est surtout le téléphone ?</h3>
+            <p className="text-text-secondary">
+              Si vous ratez des appels, vous n’avez pas besoin d’attendre un audit. {PARTENAIRE.nom} répond à votre place, note la demande et vous prévient des urgences.
+            </p>
+            <p className="mt-3 text-xs text-text-muted">{PARTENAIRE.nom} et Vizion Scan ont le même fondateur.</p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <a href={PARTENAIRE.siteAudit} className="block text-center rounded-lg border-2 border-electric px-6 py-3 font-bold text-electric transition-colors hover:bg-electric/10">
+              Voir les outils
+            </a>
+            <a href={PARTENAIRE.demo} target="_blank" rel="noopener noreferrer" className="block text-center rounded-lg border border-ocean-lighter px-6 py-3 font-semibold text-white transition-colors hover:border-electric">
+              Parler à l’assistante de démonstration
+            </a>
+          </div>
         </section>
 
         {/* QUESTION AVANT DE COMMENCER & APPEL À L'ACTION FINAL */}

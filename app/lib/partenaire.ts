@@ -17,7 +17,9 @@ export const PARTENAIRE = {
   ],
   prix: 'Dès 79 € HT par mois, plus 149 € HT de mise en service (une seule fois). Sans engagement, 14 jours d’essai',
   mention: 'Solution éditée par le fondateur de Vizion : nous vous le signalons en toute transparence.',
-  site: 'https://mon-secretariat-ia.fr/?utm_source=vizion&utm_medium=rapport&utm_campaign=partenaire',
+  site: 'https://mon-secretariat-ia.fr/produits/?utm_source=vizion&utm_medium=rapport&utm_campaign=partenaire',
+  siteAudit: 'https://mon-secretariat-ia.fr/produits/?utm_source=vizion&utm_medium=audit',
+  sitePied: 'https://mon-secretariat-ia.fr/?utm_source=vizion&utm_medium=pied-de-page',
   demo: 'https://app.mon-secretariat-ia.fr/demo/f624f1cb',
 } as const
 
