@@ -8,7 +8,7 @@ import { Fragment, type ReactNode } from 'react'
 import { notFound } from 'next/navigation'
 import PiedDePageLegal from '../../components/PiedDePageLegal'
 import { ARTICLES, articleParSlug, dateFr, texteBrut, type Bloc } from '../../lib/articles'
-import { SITE_URL } from '../../lib/seo'
+import { IMAGE_PARTAGE, SITE_URL } from '../../lib/seo'
 
 export const dynamicParams = false
 
@@ -34,6 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       modifiedTime: a.dateMaj ?? a.date,
       locale: 'fr_FR',
       siteName: 'Vizion Scan',
+      images: [IMAGE_PARTAGE],
     },
   }
 }

@@ -22,7 +22,7 @@ import {
 export const metadata: Metadata = {
   title: { absolute: 'Vizion Scan | Logiciel de diagnostic digital PME pour consultants' },
   description:
-    'Consultants, experts-comptables, coachs : transformez un entretien avec un dirigeant de PME en diagnostic digital chiffré (outils, plan d’action, gains en euros) à votre marque, le jour même. 3 analyses offertes.',
+    'Consultants, experts-comptables : transformez un entretien avec un dirigeant de PME en diagnostic digital chiffré, à votre marque. 3 analyses offertes.',
   alternates: { canonical: '/' },
 }
 

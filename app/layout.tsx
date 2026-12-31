@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import DemoBadge from "./components/DemoBadge";
-import { SITE_URL } from "./lib/seo";
+import { IMAGE_PARTAGE, SITE_URL } from "./lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +29,9 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     siteName: "Vizion Scan",
     url: SITE_URL,
+    images: [IMAGE_PARTAGE],
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
